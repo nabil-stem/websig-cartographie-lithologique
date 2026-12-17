@@ -249,7 +249,8 @@ export function BeforeAfterComparator({ jobId, onClose }: { jobId: string; onClo
         {error && <p className="comparator__error" role="alert">{error}</p>}
       </div>
       <p id="comparator-caption" className="comparator__caption">
-        Les routes et gradins des carrières doivent se superposer ; un décalage résiduel &lt; 1 pixel (60 m) est attendu.
+        {__DEV_INFO__ ? "Les routes et gradins des carrières doivent se superposer ; un décalage résiduel < 1 pixel (60 m) est attendu."
+          : "Glissez le séparateur pour comparer les routes et les gradins."}
       </p>
     </dialog>,
     document.body,

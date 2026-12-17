@@ -54,8 +54,10 @@ export function GeologistReport({ segmentationJobId }: { segmentationJobId: stri
     <section className="annotation-stack" aria-label="Rapport géologique">
       <h3>Rapport géologique</h3>
       <p className="muted small">
-        Rapport imprimable (PDF) avec carte, schéma de traitement, spectres, profondeurs de bande, recalage et
-        contrôles qualité, plus un dossier ZIP (figures PNG 300 dpi et SVG, tableaux CSV, couches SIG).
+        {__DEV_INFO__ ? <>
+          Rapport imprimable (PDF) avec carte, schéma de traitement, spectres, profondeurs de bande, recalage et
+          contrôles qualité, plus un dossier ZIP (figures PNG 300 dpi et SVG, tableaux CSV, couches SIG).
+        </> : "Rapport imprimable et dossier ZIP avec figures, tableaux et couches SIG."}
       </p>
       <label className="field">Titre
         <input type="text" maxLength={160} value={form.title} onChange={set("title")} disabled={running} />
@@ -71,7 +73,10 @@ export function GeologistReport({ segmentationJobId }: { segmentationJobId: stri
       <label className="field">Interprétation du géologue
         <textarea className="report-notes" rows={7} maxLength={20000} value={form.notes} onChange={set("notes")} disabled={running}
           placeholder={"# Observations de terrain\nFaciès reconnus, comparaison avec la carte géologique et les sondages…\n\n- point à vérifier\n- point à vérifier"} />
-        <span className="muted small">Ligne vide = nouveau paragraphe · « - » en début de ligne = liste · « # » = intertitre. Brouillon enregistré dans ce navigateur.</span>
+        <span className="muted small">
+          {__DEV_INFO__ ? "Ligne vide = nouveau paragraphe · « - » en début de ligne = liste · « # » = intertitre. Brouillon enregistré dans ce navigateur."
+            : "« # » pour un titre, « - » pour une liste. Brouillon enregistré dans ce navigateur."}
+        </span>
       </label>
       <button type="button" className="btn" onClick={submit} disabled={running}>
         {running ? "Génération en cours…" : summary ? "Régénérer le rapport" : "Générer le rapport"}

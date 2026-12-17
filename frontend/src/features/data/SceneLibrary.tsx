@@ -50,19 +50,22 @@ export function SceneLibrary({ scenes, loading, error, highlight, previewed, pre
   return (
     <section className="data-section" aria-labelledby="data-library-title" aria-busy={loading}>
       <div className="data-row data-row--spread">
-        <h3 id="data-library-title">6. Bibliothèque de scènes</h3>
+        <h3 id="data-library-title">{__DEV_INFO__ && "6. "}Bibliothèque de scènes</h3>
         <button type="button" className="btn btn--ghost data-btn--small" onClick={onRefresh} disabled={loading}>
           {loading ? "Actualisation…" : "Actualiser"}
         </button>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       {scenes && scenes.length === 0 && (
-        <p className="muted small">Aucune scène préparée : lancez une acquisition à partir d'une paire recommandée.</p>
+        <p className="muted small">
+          {__DEV_INFO__ ? "Aucune scène préparée : lancez une acquisition à partir d'une paire recommandée."
+            : "Aucune scène préparée. Acquérez une paire recommandée."}
+        </p>
       )}
 
       {couples.length > 0 && (
         <>
-          <h4 className="data-subtitle">Couples HSI + Sentinel-2 (même jour ou même acquisition)</h4>
+          <h4 className="data-subtitle">Couples HSI + Sentinel-2{__DEV_INFO__ && " (même jour ou même acquisition)"}</h4>
           <ul className="list">
             {couples.map((c) => (
               <li key={`${c.hsi.scene_id}|${c.msi.scene_id}`} className="data-card">

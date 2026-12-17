@@ -76,7 +76,7 @@ export function AcquisitionBox({ draft, credentials, onRunningChange, onSucceede
   return (
     <section className="data-section data-acquire" aria-labelledby="data-acquire-title">
       <div className="data-row data-row--spread">
-        <h3 id="data-acquire-title">5. Acquisition et préparation</h3>
+        <h3 id="data-acquire-title">{__DEV_INFO__ ? "5. Acquisition et préparation" : "Acquisition"}</h3>
         <button type="button" className="btn btn--ghost data-btn--small" onClick={onClose} disabled={running}>
           Fermer
         </button>
@@ -92,19 +92,20 @@ export function AcquisitionBox({ draft, credentials, onRunningChange, onSucceede
         </dd>
         <dt>Découpage</dt>
         <dd>{draft.roi
-          ? `polygone (${draft.roi.coordinates[0].length - 1} sommets) : pixels hors polygone mis à « sans donnée »`
+          ? `polygone (${draft.roi.coordinates[0].length - 1} sommets)${__DEV_INFO__ ? " : pixels hors polygone mis à « sans donnée »" : ""}`
           : "rectangle de l'emprise"}</dd>
       </dl>
       <fieldset className="data-fieldset" disabled={running}>
         <legend className="visually-hidden">Paramètres de l'acquisition</legend>
         <label className="field">
-          Libellé (utilisé dans l'identifiant des scènes)
+          Libellé{__DEV_INFO__ && " (utilisé dans l'identifiant des scènes)"}
           <input ref={labelInput} type="text" value={label} maxLength={64} spellCheck={false}
             aria-invalid={!labelOk} aria-describedby="data-label-help"
             onChange={(e) => setLabel(e.target.value.trim())} />
         </label>
         <p id="data-label-help" className={`small ${labelOk ? "muted" : "error"}`}>
-          Lettres, chiffres, « - », « _ » ou « . » (64 caractères max.), sans espace.
+          {__DEV_INFO__ ? "Lettres, chiffres, « - », « _ » ou « . » (64 caractères max.), sans espace."
+            : "64 caractères max. parmi les lettres, chiffres, « - », « _ » et « . »."}
         </p>
         <label className="field check">
           <input type="checkbox" checked={includeEmit} onChange={(e) => setIncludeEmit(e.target.checked)} />

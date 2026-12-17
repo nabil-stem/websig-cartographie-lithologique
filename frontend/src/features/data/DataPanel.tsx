@@ -314,7 +314,7 @@ export function DataPanel({ map, active, onUseForCoregistration }: {
       )}
       {acquired.length > 0 && (
         <div className="data-done" role="status">
-          <p className="small">Scènes produites par la dernière acquisition :</p>
+          <p className="small">{__DEV_INFO__ ? "Scènes produites par la dernière acquisition :" : "Scènes préparées"}</p>
           <ul className="files">
             {acquired.map((id) => <li key={id} className="mono data-id">{id}</li>)}
           </ul>

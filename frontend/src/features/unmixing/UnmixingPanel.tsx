@@ -119,7 +119,8 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
       </p>}
       {!cubeJobId && (
         <p className="annotation-warning">
-          Préparez d'abord un cube dans l'onglet Recalage : fusion EMIT + Sentinel-2, ou EMIT seul.
+          {__DEV_INFO__ ? "Préparez d'abord un cube dans l'onglet Recalage : fusion EMIT + Sentinel-2, ou EMIT seul."
+            : "Préparez un cube dans Recalage."}
         </p>
       )}
 
@@ -131,14 +132,14 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
             <select value={params.spectral_range}
               onChange={(e) => setParams({ ...params, spectral_range: e.target.value as UnmixingParams["spectral_range"] })}>
               <option value="full">Complet (420–2450 nm)</option>
-              <option value="swir">SWIR (2000–2450 nm) : argiles, carbonates</option>
+              <option value="swir">SWIR (2000–2450 nm){__DEV_INFO__ && " : argiles, carbonates"}</option>
             </select>
           </label>
           <label className="field">
             Nombre de matériaux
             <select value={params.n_endmembers ?? "auto"}
               onChange={(e) => setParams({ ...params, n_endmembers: e.target.value === "auto" ? null : Number(e.target.value) })}>
-              <option value="auto">Automatique (HySime, {params.max_endmembers} au plus)</option>
+              <option value="auto">Automatique ({__DEV_INFO__ && "HySime, "}{params.max_endmembers} max.)</option>
               {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
@@ -147,8 +148,8 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
           Minéraux candidats
           <select value={params.mineral_context}
             onChange={(e) => setParams({ ...params, mineral_context: e.target.value as UnmixingParams["mineral_context"] })}>
-            <option value="all">Toute la bibliothèque USGS (577 spectres)</option>
-            <option value="sedimentary">Bassins sédimentaires : carbonates, argiles, évaporites, apatites, oxydes de fer</option>
+            <option value="all">Toute la bibliothèque USGS{__DEV_INFO__ && " (577 spectres)"}</option>
+            <option value="sedimentary">Bassins sédimentaires{__DEV_INFO__ && " : carbonates, argiles, évaporites, apatites, oxydes de fer"}</option>
           </select>
         </label>
       </fieldset>
@@ -166,10 +167,16 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
         <div className="report">
           <h3>{report.n_endmembers} matériaux · {report.bands_used} bandes ({report.range_nm[0]}–{report.range_nm[1]} nm)</h3>
           <p className="muted small">
-            Nombre : {report.n_endmembers_source}. Candidats : {report.mineral_context === "sedimentary"
-              ? "minéraux des bassins sédimentaires" : "toute la bibliothèque"} ({report.library_size} spectres). Grille {report.processing.width} × {report.processing.height} px à{" "}
-            {report.processing.resolution_m} m. Erreur de reconstruction : médiane {report.rmse.median?.toFixed(4)},
-            95 % sous {report.rmse.p95?.toFixed(4)} (réflectance).
+            {__DEV_INFO__ ? <>
+              Nombre : {report.n_endmembers_source}. Candidats : {report.mineral_context === "sedimentary"
+                ? "minéraux des bassins sédimentaires" : "toute la bibliothèque"} ({report.library_size} spectres). Grille {report.processing.width} × {report.processing.height} px à{" "}
+              {report.processing.resolution_m} m. Erreur de reconstruction : médiane {report.rmse.median?.toFixed(4)},
+              95 % sous {report.rmse.p95?.toFixed(4)} (réflectance).
+            </> : <>
+              {report.rmse.median == null ? "Erreur de reconstruction indisponible."
+                : `Erreur de reconstruction médiane de ${report.rmse.median.toFixed(4)}.`}
+              {" "}Grille à {report.processing.resolution_m} m.
+            </>}
           </p>
           <SpectralChart series={series} height={260} showLegend={false} uiRevision={`m5-${report.job_id}`}
             xRange={report.spectral_range === "swir" ? [1990, 2460] : [380, 2500]} />
@@ -179,7 +186,7 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
             {report.n_endmembers >= 3 && (
               <label className="field check">
                 <input type="radio" name="m5-map" checked={shown?.kind === "rgb"} onChange={() => setShown({ kind: "rgb" })} />
-                EM1 / EM2 / EM3 en rouge / vert / bleu
+                EM1 / EM2 / EM3 ({__DEV_INFO__ ? "rouge / vert / bleu" : "RVB"})
               </label>
             )}
             <label className="field check">
@@ -211,9 +218,10 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
                   </td>
                   <td>
                     {m.absorption && m.diagnostic
-                      ? <>{m.absorption.family} <span className="muted small">{m.absorption.position_nm.toFixed(0)} nm, {(100 * m.absorption.depth).toFixed(0)} %</span>
-                          <div className="muted small">{m.absorption.family_hint}</div></>
-                      : <span className="muted small">pas d'absorption SWIR nette</span>}
+                      ? <><span title={m.absorption.family_hint}>{m.absorption.family}</span>{" "}
+                          <span className="muted small">{m.absorption.position_nm.toFixed(0)} nm, {(100 * m.absorption.depth).toFixed(0)} %</span>
+                          {__DEV_INFO__ && <div className="muted small">{m.absorption.family_hint}</div>}</>
+                      : <span className="muted small">{__DEV_INFO__ ? "pas d'absorption SWIR nette" : "Absorption SWIR faible ou absente"}</span>}
                   </td>
                   <td className="small">
                     {m.candidates.map((c) => (
@@ -225,10 +233,15 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
               ))}
             </tbody>
           </table></div>
-          <p className="muted small">Gris : 0 (noir) à la proportion maximale (blanc) du matériau choisi.</p>
-          <ul className="small">
+          {shown?.kind === "em" && <p className="muted small">
+            {__DEV_INFO__ ? "Gris : 0 (noir) à la proportion maximale (blanc) du matériau choisi."
+              : "Du noir (0 %) au blanc (proportion maximale)."}
+          </p>}
+          {__DEV_INFO__ ? <ul className="small">
             {report.limitations.map((l) => <li key={l}>{l}</li>)}
-          </ul>
+          </ul> : <p className="muted small">
+            Candidats à confirmer sur le terrain. La francolite est absente de la bibliothèque USGS.
+          </p>}
           <p className="small">
             Télécharger :{" "}
             <a href={annotationApi.fileUrl(report.job_id, report.files.abundances)}>abondances (GeoTIFF)</a> ·{" "}

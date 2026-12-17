@@ -26,7 +26,7 @@ test("EMIT seul puis démélange : cube hyperspectral, spectres purs, cartes d'a
   await expect(table).toBeVisible({ timeout: 120_000 });
   expect(await table.locator("tbody tr").count()).toBeGreaterThanOrEqual(2);
   await expect(table).toContainText(/Al-OH|CO₃/);                 // a SWIR absorption family is read
-  await expect(page.getByText(/Erreur de reconstruction : médiane/)).toBeVisible();
+  await expect(page.getByText(/Erreur de reconstruction(?: :)? médiane/)).toBeVisible();
 
   const tiles = page.waitForResponse((r) => /\/abundances\.tif\/\d+\/\d+\/\d+\.png\?bands=1,2,3/.test(r.url()) && r.ok());
   await page.getByRole("radio", { name: /EM1 \/ EM2 \/ EM3/ }).check();

@@ -55,7 +55,7 @@ export function SearchForm({ criteria, onChange, canSearch, searching, blockedRe
   return (
     <form className="data-section" onSubmit={(e) => { e.preventDefault(); if (canSearch && !searching) onSearch(); }}>
       <fieldset className="data-fieldset" disabled={searching}>
-        <legend>2. Période et critères</legend>
+        <legend>{__DEV_INFO__ && "2. "}Période et critères</legend>
         <div className="grid2">
           <label className="field">
             Du
@@ -116,7 +116,7 @@ export function SearchForm({ criteria, onChange, canSearch, searching, blockedRe
         {searching && <button type="button" className="btn btn--ghost" onClick={onAbort}>Annuler la recherche</button>}
       </div>
       {searching && (
-        <p className="muted small" role="status">
+        <p className={__DEV_INFO__ ? "muted small" : "visually-hidden"} role="status">
           Recherche des images satellites…
         </p>
       )}

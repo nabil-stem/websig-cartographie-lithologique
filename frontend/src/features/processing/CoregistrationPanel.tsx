@@ -19,6 +19,8 @@ type Mode = "fusion" | "hsi";
 const DEFAULTS: CoregistrationParams = {
   band: "B08", fc: 0.15, window_px: 128, export_cog: true, sharpening: "hybrid", hsi_bin: 2,
 };
+const BINNED_BANDS_LABEL = __DEV_INFO__ ? "Moyenne de 2 bandes voisines (≈ 15 nm, cube 2× plus léger)"
+  : "Moyenne de 2 bandes (≈ 15 nm)";
 
 function notify(title: string, body: string) {
   if ("Notification" in window && Notification.permission === "granted") {
@@ -146,7 +148,7 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
         <label className="field check">
           <input type="radio" name="cube-mode" checked={mode === "hsi"} disabled={running}
             onChange={() => setMode("hsi")} />
-          EMIT seul (hyperspectral direct, 60 m)
+          {__DEV_INFO__ ? "EMIT seul (hyperspectral direct, 60 m)" : "EMIT seul (60 m)"}
         </label>
       </div>
       {__DEV_INFO__ && <p className="muted small">
@@ -173,7 +175,7 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
           Bandes EMIT
           <select value={params.hsi_bin}
             onChange={(e) => setParams({ ...params, hsi_bin: Number(e.target.value) as 1 | 2 })}>
-            <option value={2}>Moyenne de 2 bandes voisines (≈ 15 nm, cube 2× plus léger)</option>
+            <option value={2}>{BINNED_BANDS_LABEL}</option>
             <option value={1}>Bandes natives (≈ 7,5 nm)</option>
           </select>
         </label>
@@ -218,25 +220,25 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
           <label className="field check">
             <input type="checkbox" checked={params.export_cog}
               onChange={(e) => setParams({ ...params, export_cog: e.target.checked })} />
-            Produire le tenseur fusionné (COG 10 m)
+            {__DEV_INFO__ ? "Produire le tenseur fusionné (COG 10 m)" : "Exporter le cube à 10 m (COG)"}
           </label>
           <label className="field">
             Passage de l'EMIT à 10 m
             <select value={params.sharpening} disabled={!params.export_cog}
               onChange={(e) => setParams({ ...params, sharpening: e.target.value as CoregistrationParams["sharpening"] })}>
-              <option value="hybrid">Hybride : détail Sentinel-2, creux SWIR conservés</option>
-              <option value="bilinear">Bilinéaire : interpolation seule</option>
+              <option value="hybrid">{__DEV_INFO__ ? "Hybride : détail Sentinel-2, creux SWIR conservés" : "Hybride (creux SWIR conservés)"}</option>
+              <option value="bilinear">{__DEV_INFO__ ? "Bilinéaire : interpolation seule" : "Bilinéaire"}</option>
               <option value="mhfu">MHFU-former (apprentissage profond)</option>
             </select>
             {params.export_cog && params.sharpening === "mhfu" && (
-              <span className="muted small">Requiert les bandes natives EMIT et les dix bandes Sentinel-2.</span>
+              <span className="muted small">Bandes natives EMIT et 10 bandes Sentinel-2 requises.</span>
             )}
           </label>
           <label className="field">
             Bandes EMIT
             <select value={params.hsi_bin} disabled={!params.export_cog}
               onChange={(e) => setParams({ ...params, hsi_bin: Number(e.target.value) as 1 | 2 })}>
-              <option value={2}>Moyenne de 2 bandes voisines (≈ 15 nm, cube 2× plus léger)</option>
+              <option value={2}>{BINNED_BANDS_LABEL}</option>
               <option value={1}>Bandes natives (≈ 7,5 nm)</option>
             </select>
           </label>
@@ -269,7 +271,8 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
             <dt>Taille</dt><dd>{(hsiReport.fusion.size_bytes / 1e6).toFixed(0)} Mo</dd>
           </dl>
           <p className="muted small">
-            Cube actif pour l'annotation (Alt+3) et le démélange (Alt+4). {hsiReport.limitations.join(" ")}
+            {__DEV_INFO__ ? <>Cube actif pour l'annotation (Alt+3) et le démélange (Alt+4). {hsiReport.limitations.join(" ")}</>
+              : "Cube actif pour l'annotation et le démélange."}
           </p>
         </div>
       )}

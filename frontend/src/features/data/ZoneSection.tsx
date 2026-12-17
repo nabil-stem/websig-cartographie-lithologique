@@ -34,10 +34,14 @@ export function ZoneSection({
   const site = sites.find((s) => s.id === siteId);
   const vertices = roi ? roi.coordinates[0].length - 1 : 0;
   const area = roi ? polygonAreaKm2(roi) : size?.area_km2;
+  const siteDetails = site && (site.geology || site.note) ? <>
+    {site.geology && <p className="small">{site.geology}</p>}
+    {site.note && <p className="muted small">{site.note}</p>}
+  </> : null;
 
   return (
     <fieldset className="data-section" disabled={disabled}>
-      <legend>1. Zone d'étude</legend>
+      <legend>{__DEV_INFO__ && "1. "}Zone d'étude</legend>
       <label className="field">
         Site
         <select value={siteId} onChange={(e) => onSelectSite(sites.find((s) => s.id === e.target.value) ?? null)}>
@@ -54,8 +58,12 @@ export function ZoneSection({
       {site?.status === "provisional" && (
         <p className="data-hint small">Vérifiez que cette emprise provisoire couvre votre zone d’étude.</p>
       )}
-      {site?.geology && <p className="small">{site.geology}</p>}
-      {site?.note && <p className="muted small">{site.note}</p>}
+      {__DEV_INFO__ ? siteDetails : siteDetails && (
+        <details key={siteId}>
+          <summary className="small">Informations sur le site</summary>
+          {siteDetails}
+        </details>
+      )}
       {sitesError && <p className="error small" role="alert">{sitesError}</p>}
 
       <div className="data-row">
@@ -71,16 +79,18 @@ export function ZoneSection({
       </div>
       {drawing === "rect" && (
         <p className="data-hint small" role="status">
-          Cliquez-glissez sur la carte pour tracer le rectangle. <kbd>Échap</kbd> annule. Le déplacement de la
-          carte est suspendu pendant le dessin.
+          Cliquez-glissez sur la carte. <kbd>Échap</kbd> annule.
+          {__DEV_INFO__ && " Le déplacement de la carte est suspendu pendant le dessin."}
         </p>
       )}
       {drawing === "polygon" && (
         <div className="data-polygon-draw">
           <p className="data-hint small" role="status">
-            Cliquez (ou touchez) chaque sommet ; la carte reste déplaçable en glissant. Pour fermer : clic sur le
-            premier sommet, double-clic, <kbd>Échap</kbd> ou <kbd>Entrée</kbd>. <kbd>Ctrl</kbd>+<kbd>Z</kbd> retire
-            le dernier sommet, <kbd>Suppr</kbd> annule le dessin.
+            {__DEV_INFO__ ? <>
+              Cliquez (ou touchez) chaque sommet ; la carte reste déplaçable en glissant. Pour fermer : clic sur le
+              premier sommet, double-clic, <kbd>Échap</kbd> ou <kbd>Entrée</kbd>. <kbd>Ctrl</kbd>+<kbd>Z</kbd> retire
+              le dernier sommet, <kbd>Suppr</kbd> annule le dessin.
+            </> : "Ajoutez les sommets sur la carte, puis terminez le polygone."}
             {" "}<strong>{polygonProgress.vertices} sommet(s)</strong> (max. {MAX_ROI_VERTICES}).
           </p>
           {polygonProgress.error && <p className="error small" role="alert">{polygonProgress.error}</p>}
@@ -100,7 +110,7 @@ export function ZoneSection({
       {bbox && size ? (
         <dl className="kv data-kv">
           <dt>Forme</dt>
-          <dd>{roi ? `polygone, ${vertices} sommets — découpage strict (hors polygone = nodata)` : "rectangle"}</dd>
+          <dd>{roi ? `polygone, ${vertices} sommets — découpage strict${__DEV_INFO__ ? " (hors polygone = nodata)" : ""}` : "rectangle"}</dd>
           <dt>{roi ? "Emprise englobante (O, S, E, N)" : "Emprise (O, S, E, N)"}</dt>
           <dd className="mono">{fmtBbox(bbox)}</dd>
           <dt>Taille approx.</dt>
@@ -114,13 +124,16 @@ export function ZoneSection({
       )}
       {roi && (
         <p className="muted small">
-          La recherche porte sur l'emprise englobante ; à l'acquisition, les pixels hors du polygone deviennent
-          « sans donnée » et ne sont jamais utilisés par le recalage ni la segmentation.
+          {__DEV_INFO__ ? <>
+            La recherche porte sur l'emprise englobante ; à l'acquisition, les pixels hors du polygone deviennent
+            « sans donnée » et ne sont jamais utilisés par le recalage ni la segmentation.
+          </> : "Recherche dans l’emprise englobante, découpage au polygone."}
         </p>
       )}
       {size && size.area_km2 > LARGE_AREA_KM2 && (
         <p className="data-hint small">
-          Emprise étendue : la recherche reste rapide, mais l'acquisition et la préparation seront longues.
+          {__DEV_INFO__ ? "Emprise étendue : la recherche reste rapide, mais l'acquisition et la préparation seront longues."
+            : "Cette emprise étendue peut ralentir l’acquisition."}
         </p>
       )}
     </fieldset>

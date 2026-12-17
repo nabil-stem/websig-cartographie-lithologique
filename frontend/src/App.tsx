@@ -136,7 +136,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <h1>
-          WebSIG Lithologie <span className="muted">· Bassins phosphatés — Ouled Abdoun (Khouribga), Gantour (Benguerir)</span>
+          WebSIG Lithologie{__DEV_INFO__ && <span className="muted"> · Bassins phosphatés — Ouled Abdoun (Khouribga), Gantour (Benguerir)</span>}
         </h1>
         <div className="topbar__actions">
           <JobActivity />
