@@ -80,8 +80,10 @@ export function FieldValidation({ segmentationJobId, onPlan }: {
     <section className="annotation-stack" aria-label="Validation de terrain">
       <h3>Validation de terrain</h3>
       <p className="muted small">
-        Points tirés au hasard dans chaque classe (et hors polygones), loin des limites et des graines :
-        relevez la lithologie observée, puis importez la fiche pour mesurer la précision (Olofsson et al. 2014).
+        {__DEV_INFO__ ? <>
+          Points tirés au hasard dans chaque classe (et hors polygones), loin des limites et des graines :
+          relevez la lithologie observée, puis importez la fiche pour mesurer la précision (Olofsson et al. 2014).
+        </> : "Relevez la lithologie aux points proposés, puis importez la fiche pour mesurer la précision."}
       </p>
       <div className="annotation-actions">
         <label className="field">Points par classe
@@ -97,7 +99,7 @@ export function FieldValidation({ segmentationJobId, onPlan }: {
       <label className="field check">
         <input type="checkbox" checked={design.include_unclassified} disabled={busy}
           onChange={(e) => { setDesign((d) => ({ ...d, include_unclassified: e.target.checked })); setPlan(null); onPlan(null); }} />
-        Échantillonner aussi « Non classé » (mesure des omissions)
+        Échantillonner aussi « Non classé »{__DEV_INFO__ && " (mesure des omissions)"}
       </label>
       <button type="button" className="btn btn--ghost" onClick={preparePlan} disabled={busy}>Préparer le plan et l'afficher</button>
       {plan && <div className="report-ready" role="status">
@@ -138,7 +140,7 @@ function ValidationSummary({ result }: { result: ValidationResult }) {
           </tr>)}</tbody>
         </table>
       </div>
-      <details><summary>Matrice d'erreur (lignes = carte, colonnes = terrain)</summary>
+      <details><summary>Matrice d'erreur{__DEV_INFO__ && " (lignes = carte, colonnes = terrain)"}</summary>
         <div className="annotation-table-wrap"><table className="annotation-table">
           <thead><tr><th scope="col">Carte \ terrain</th>{result.field_classes.map((f) => <th scope="col" key={f}>{f}</th>)}</tr></thead>
           <tbody>{result.map_classes.filter((m) => Object.values(result.matrix[m]).some(Boolean)).map((m) => <tr key={m}>
@@ -148,7 +150,10 @@ function ValidationSummary({ result }: { result: ValidationResult }) {
       </details>
       {[...result.warnings, ...result.line_errors.map((e) => `Ligne ${e.line} : ${e.message}`)].map((w, i) =>
         <p key={i} className="annotation-warning small">{w}</p>)}
-      <p className="muted small">Fiche « {result.source_file} » · {result.unvisited_points} point(s) non visité(s). Le prochain rapport géologique inclut cette validation.</p>
+      <p className="muted small">
+        Fiche « {result.source_file} » · {result.unvisited_points} point(s) non visité(s).
+        {__DEV_INFO__ && " Le prochain rapport géologique inclut cette validation."}
+      </p>
     </div>
   );
 }

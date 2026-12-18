@@ -21,6 +21,8 @@ type Mode = "fusion" | "hsi";
 const DEFAULTS: CoregistrationParams = {
   band: "B08", fc: 0.15, window_px: 128, export_cog: true, sharpening: "hybrid", hsi_bin: 2,
 };
+const BINNED_BANDS_LABEL = __DEV_INFO__ ? "Moyenne de 2 bandes voisines (≈ 15 nm, cube 2× plus léger)"
+  : "Moyenne de 2 bandes (≈ 15 nm)";
 
 /** The place comes first: two scenes of one day differ only by their area. */
 const optionLabel = (s: SceneSummary) =>
@@ -156,7 +158,7 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
         <label className="field check">
           <input type="radio" name="cube-mode" checked={mode === "hsi"} disabled={running}
             onChange={() => setMode("hsi")} />
-          EMIT seul (hyperspectral direct, 60 m)
+          {__DEV_INFO__ ? "EMIT seul (hyperspectral direct, 60 m)" : "EMIT seul (60 m)"}
         </label>
       </div>
       {__DEV_INFO__ && <p className="muted small">
@@ -186,7 +188,7 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
           Bandes EMIT
           <select value={params.hsi_bin}
             onChange={(e) => setParams({ ...params, hsi_bin: Number(e.target.value) as 1 | 2 })}>
-            <option value={2}>Moyenne de 2 bandes voisines (≈ 15 nm, cube 2× plus léger)</option>
+            <option value={2}>{BINNED_BANDS_LABEL}</option>
             <option value={1}>Bandes natives (≈ 7,5 nm)</option>
           </select>
         </label>
@@ -236,13 +238,13 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
           <label className="field check">
             <input type="checkbox" checked={params.export_cog}
               onChange={(e) => setParams({ ...params, export_cog: e.target.checked })} />
-            Produire le tenseur fusionné (COG 10 m)
+            {__DEV_INFO__ ? "Produire le tenseur fusionné (COG 10 m)" : "Exporter le cube à 10 m (COG)"}
           </label>
           <label className="field">
             Bandes EMIT
             <select value={params.hsi_bin} disabled={!params.export_cog}
               onChange={(e) => setParams({ ...params, hsi_bin: Number(e.target.value) as 1 | 2 })}>
-              <option value={2}>Moyenne de 2 bandes voisines (≈ 15 nm, cube 2× plus léger)</option>
+              <option value={2}>{BINNED_BANDS_LABEL}</option>
               <option value={1}>Bandes natives (≈ 7,5 nm)</option>
             </select>
           </label>
@@ -275,7 +277,8 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
             <dt>Taille</dt><dd>{(hsiReport.fusion.size_bytes / 1e6).toFixed(0)} Mo</dd>
           </dl>
           <p className="muted small">
-            Cube actif pour l'annotation (Alt+3) et le démélange (Alt+4). {hsiReport.limitations.join(" ")}
+            {__DEV_INFO__ ? <>Cube actif pour l'annotation (Alt+3) et le démélange (Alt+4). {hsiReport.limitations.join(" ")}</>
+              : "Cube actif pour l'annotation et le démélange."}
           </p>
         </div>
       )}

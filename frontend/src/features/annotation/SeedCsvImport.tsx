@@ -43,7 +43,10 @@ export function SeedCsvImport({ presets, classes, activeClass, onAppend }: {
   return (
     <details>
       <summary>Importer des forages (CSV)</summary>
-      <p className="muted small">Colonnes attendues : X/Y ou lon/lat, sondage/id, faciès/classe. Le référentiel choisi doit correspondre aux coordonnées du fichier.</p>
+      <p className="muted small">
+        {__DEV_INFO__ ? "Colonnes attendues : X/Y ou lon/lat, sondage/id, faciès/classe. Le référentiel choisi doit correspondre aux coordonnées du fichier."
+          : "Utilisez les colonnes X/Y ou lon/lat, sondage/id et faciès/classe. Choisissez le référentiel du fichier."}
+      </p>
       <div className="annotation-stack">
         <label className="field">Fichier CSV
           <input type="file" accept=".csv,text/csv" disabled={busy} onChange={(e) => { setFile(e.target.files?.[0] ?? null); invalidate(); }} />

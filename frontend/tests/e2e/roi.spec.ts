@@ -64,7 +64,7 @@ test("Polygone d'emprise : dessin, contour qui se recoupe refusé, envoi à l'ac
   await page.getByRole("button", { name: "Rechercher", exact: true }).click();
   const searchBody = (await searched).postDataJSON();
   await page.getByRole("button", { name: "Acquérir et préparer" }).click();
-  await expect(page.getByText(/polygone \(4 sommets\) : pixels hors polygone/)).toBeVisible();
+  await expect(page.getByText(/^polygone \(4 sommets\)/)).toBeVisible();
   await page.getByRole("button", { name: "Lancer l'acquisition" }).click();
   await expect.poll(() => acquireBody).not.toBeNull();
 
@@ -126,6 +126,8 @@ test("Recherche EMIT d'abord : composite Sentinel-2 proposé, médiane ou moyenn
   await expect(siteMenu.locator("option[value=youssoufia]")).toHaveText("Youssoufia — exploitations (provisoire)");
   await siteMenu.selectOption("azrou");
   await expect(page.getByText(/Vérifiez que cette emprise provisoire/)).toBeVisible();
+  const siteDetails = page.getByText("Informations sur le site", { exact: true });
+  if (await siteDetails.isVisible()) await siteDetails.click();
   await expect(page.getByText(/coulées basaltiques quaternaires/)).toBeVisible();
   await siteMenu.selectOption("khouribga-center");
   await expect(page.getByText(/Vérifiez que cette emprise provisoire/)).toHaveCount(0);

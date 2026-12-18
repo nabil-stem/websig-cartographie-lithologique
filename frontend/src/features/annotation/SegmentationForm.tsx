@@ -32,14 +32,19 @@ export function SegmentationForm({ params, onChange, classCount, disabled, runni
         <label className="field check"><input type="radio" name="segmentation-method" checked={params.method === "region_growing"}
           onChange={() => change("method", "region_growing")} />Croissance de région</label>
         <label className="field check"><input type="radio" name="segmentation-method" checked={params.method === "random_walker"}
-          disabled={classCount < 2} aria-describedby="random-walker-help" onChange={() => change("method", "random_walker")} />Random Walker</label>
+          disabled={classCount < 2} aria-describedby={classCount < 2 ? "random-walker-help" : undefined}
+          onChange={() => change("method", "random_walker")} />Random Walker</label>
         <label className="field check"><input type="radio" name="segmentation-method" checked={params.method === "svm"}
-          disabled={classCount < 2} aria-describedby="svm-help" onChange={() => change("method", "svm")} />Classification SVM (apprentissage sur les graines)</label>
-        {classCount < 2 && <p id="random-walker-help" className="muted small">Random Walker et SVM nécessitent au moins deux classes avec des graines.</p>}
+          disabled={classCount < 2} aria-describedby={classCount < 2 ? "random-walker-help" : params.method === "svm" ? "svm-help" : undefined}
+          onChange={() => change("method", "svm")} />Classification SVM{__DEV_INFO__ && " (apprentissage sur les graines)"}</label>
+        {classCount < 2 && <p id="random-walker-help" className="muted small">Random Walker et SVM demandent au moins 2 classes avec des graines.</p>}
         {params.method === "svm" && <p id="svm-help" className="muted small">
-          Le SVM apprend chaque classe à partir des graines et de leurs voisins proches, puis classe toute la zone.
-          Son exactitude est estimée en mettant de côté des graines entières : prévoyez au moins 2 graines par classe,
-          idéalement 5 à 10, éloignées les unes des autres.</p>}
+          {__DEV_INFO__ ? <>
+            Le SVM apprend chaque classe à partir des graines et de leurs voisins proches, puis classe toute la zone.
+            Son exactitude est estimée en mettant de côté des graines entières : prévoyez au moins 2 graines par classe,
+            idéalement 5 à 10, éloignées les unes des autres.
+          </> : "Prévoyez au moins 2 graines espacées par classe pour estimer l’exactitude."}
+        </p>}
       </fieldset>
       <label className="field">Seuil SAM : {params.sam_threshold_deg.toLocaleString("fr-FR")}°
         <input type="range" min={1} max={15} step={0.5} value={params.sam_threshold_deg}
@@ -47,7 +52,7 @@ export function SegmentationForm({ params, onChange, classCount, disabled, runni
           aria-valuetext={`${params.sam_threshold_deg} degrés`} onChange={(e) => change("sam_threshold_deg", Number(e.target.value))} />
         <span className="muted small">
           {__DEV_INFO__ ? <>Mesuré pour EMIT : Khouribga 2–4° (3° ≈ 49 % de la zone), Benguerir 1,5–2° (surfaces plus
-          homogènes : 3° ≈ 80 %). À caler sur des affleurements connus, ou utiliser le seuil automatique.</> : "Calibrez le seuil sur des affleurements connus ou utilisez le seuil automatique."}
+          homogènes : 3° ≈ 80 %). À caler sur des affleurements connus, ou utiliser le seuil automatique.</> : "Ajustez le seuil sur des affleurements connus."}
         </span>
       </label>
       <label className="field check">
@@ -56,7 +61,9 @@ export function SegmentationForm({ params, onChange, classCount, disabled, runni
         Seuil automatique adapté au site
       </label>
       {params.sam_auto_coverage !== null && (
-        <label className="field">Pixels proches d'une classe (avant connexité et filtres) : {Math.round(params.sam_auto_coverage * 100)} %
+        <label className="field">
+          {__DEV_INFO__ ? "Pixels proches d'une classe (avant connexité et filtres) : " : "Pixels similaires visés avant filtrage "}
+          {Math.round(params.sam_auto_coverage * 100)} %
           <input type="range" min={0.2} max={0.8} step={0.05} value={params.sam_auto_coverage} disabled={running}
             onChange={(e) => change("sam_auto_coverage", Number(e.target.value))} />
           <span className="muted small">
@@ -103,7 +110,10 @@ export function SegmentationForm({ params, onChange, classCount, disabled, runni
         </fieldset>
         <fieldset className="annotation-fieldset annotation-stack" disabled={running}>
           <legend>Filtres géologiques</legend>
-          <p className="annotation-warning small">Seuils NDVI et SWIR à calibrer sur le terrain. Une zone compatible phosphate reste à valider sur le terrain.</p>
+          <p className="annotation-warning small">
+            {__DEV_INFO__ ? "Seuils NDVI et SWIR à calibrer sur le terrain. Une zone compatible phosphate reste à valider sur le terrain."
+              : "Calibrez les filtres NDVI et SWIR sur le terrain."}
+          </p>
           <label className="field check"><input type="checkbox" checked={params.ndvi_exclusion}
             onChange={(e) => change("ndvi_exclusion", e.target.checked)} />Exclure la végétation (NDVI)</label>
           {numberField("ndvi_max", "NDVI maximal", -1, 1, 0.01, !params.ndvi_exclusion)}
@@ -137,7 +147,10 @@ export function SegmentationForm({ params, onChange, classCount, disabled, runni
           </div>
         </fieldset>
       </details>
-      {params.metric === "weighted" && <p className="muted small">La distance pondérée utilise son propre seuil ; le seuil SAM est conservé pour un prochain calcul avec SAM.</p>}
+      {params.metric === "weighted" && <p className="muted small">
+        {__DEV_INFO__ ? "La distance pondérée utilise son propre seuil ; le seuil SAM est conservé pour un prochain calcul avec SAM."
+          : "Réglez le seuil de distance dans les paramètres avancés."}
+      </p>}
       <button type="submit" className="btn" disabled={disabled || running}
         aria-keyshortcuts="Control+Enter" title="Ctrl+Entrée">{running ? "Propagation en cours…" : "Lancer la propagation"}</button>
     </form>

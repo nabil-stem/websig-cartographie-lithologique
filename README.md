@@ -2,7 +2,7 @@
 
 **Une application web pour cartographier les types de roches à partir d’images satellites.**
 
-[![CI](https://github.com/nabil-stem/websig-lithologie-pfe/actions/workflows/ci.yml/badge.svg)](https://github.com/nabil-stem/websig-lithologie-pfe/actions/workflows/ci.yml)
+[![CI](https://github.com/nabil-stem/websig-cartographie-lithologique/actions/workflows/ci.yml/badge.svg)](https://github.com/nabil-stem/websig-cartographie-lithologique/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![React et TypeScript](https://img.shields.io/badge/React-TypeScript-3178C6?logo=react&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
@@ -134,8 +134,8 @@ La fiche de terrain utilisée pour cet aperçu est fictive : sa précision de 10
 ### 1. Récupérer le projet
 
 ```bash
-git clone https://github.com/nabil-stem/websig-lithologie-pfe.git
-cd websig-lithologie-pfe
+git clone https://github.com/nabil-stem/websig-cartographie-lithologique.git
+cd websig-cartographie-lithologique
 ```
 
 Créer le fichier de configuration avec la commande correspondant à votre système :
@@ -406,7 +406,7 @@ d’une réimplémentation du projet, pas du code officiel des auteurs.
 ## Contribuer
 
 Pour signaler un problème ou proposer une amélioration, ouvrir une
-[issue](https://github.com/nabil-stem/websig-lithologie-pfe/issues) en précisant le contexte,
+[issue](https://github.com/nabil-stem/websig-cartographie-lithologique/issues) en précisant le contexte,
 les étapes à reproduire et le résultat attendu. Pour une modification du code, décrire le
 changement dans une pull request et exécuter les vérifications de la partie concernée.
 

@@ -8,13 +8,17 @@ const mb = (b: number) => `${(b / 1e6).toFixed(1)} Mo`;
 function sharpeningLabel(info: SharpeningInfo): string {
   switch (info.method) {
     case "hybrid":
-      return `Hybride — ${info.vnir_bands ?? 0} bandes VNIR affinées par régression, ${info.swir_bands ?? 0} bandes SWIR par région (creux conservés)`;
+      return __DEV_INFO__
+        ? `Hybride — ${info.vnir_bands ?? 0} bandes VNIR affinées par régression, ${info.swir_bands ?? 0} bandes SWIR par région (creux conservés)`
+        : "Hybride (creux SWIR conservés)";
     case "cnmf":
-      return `CNMF — ${info.endmembers ?? "?"} spectres purs EMIT, proportions à 10 m d'après Sentinel-2 (écart à 60 m : ${info.hsi_fit_rmse?.toFixed(4) ?? "?"})`;
+      return __DEV_INFO__
+        ? `CNMF — ${info.endmembers ?? "?"} spectres purs EMIT, proportions à 10 m d'après Sentinel-2 (écart à 60 m : ${info.hsi_fit_rmse?.toFixed(4) ?? "?"})`
+        : `CNMF (${info.endmembers ?? "?"} spectres purs)`;
     case "mhfu":
       return "MHFU-former (apprentissage profond)";
     case "bilinear":
-      return "Bilinéaire (aucun détail créé)";
+      return __DEV_INFO__ ? "Bilinéaire (aucun détail créé)" : "Bilinéaire";
   }
 }
 
@@ -37,17 +41,20 @@ export function RegistrationReportView({ report, files, jobId }: { report: Regis
         <dt>Modèle retenu</dt>
         <dd>
           {report.model.kind === "translation" ? "Translation" : "Affine"}{" "}
-          <span className="muted">(gain affine {report.model.selection.affine_gain_pct.toFixed(1)} %)</span>
+          {__DEV_INFO__ && <span className="muted">(gain affine {report.model.selection.affine_gain_pct.toFixed(1)} %)</span>}
         </dd>
         <dt>RMSE avant → après</dt>
         <dd>
           {m(report.rmse.before_m)} → <strong>{m(report.rmse.after_m)}</strong>{" "}
-          <span className="muted">({gain >= 0 ? "−" : "+"}{m(Math.abs(gain))}, {report.rmse.windows_compared} fenêtres)</span>
+          {__DEV_INFO__ && <span className="muted">({gain >= 0 ? "−" : "+"}{m(Math.abs(gain))}, {report.rmse.windows_compared} fenêtres)</span>}
         </dd>
-        <dt>Résidu hold-out</dt>
+        <dt>{__DEV_INFO__ ? "Résidu hold-out" : "Résidu de contrôle"}</dt>
         <dd>
           {report.holdout
-            ? `${m(report.holdout.holdout_residual_m)} (${report.holdout.fit_windows} ajust. / ${report.holdout.holdout_windows} contrôle)`
+            ? <>
+              {m(report.holdout.holdout_residual_m)}
+              {__DEV_INFO__ && ` (${report.holdout.fit_windows} ajust. / ${report.holdout.holdout_windows} contrôle)`}
+            </>
             : "indisponible"}
         </dd>
         {report.absolute_accuracy?.indicative_m != null && (
@@ -55,7 +62,7 @@ export function RegistrationReportView({ report, files, jobId }: { report: Regis
             <dt>Précision absolue</dt>
             <dd title={report.absolute_accuracy.note}>
               ≈ {m(report.absolute_accuracy.indicative_m)}{" "}
-              <span className="muted">(indicatif : S2 ≈ {report.absolute_accuracy.s2_geolocation_ce95_m} m CE95 ⊕ hold-out)</span>
+              {__DEV_INFO__ && <span className="muted">(indicatif : S2 ≈ {report.absolute_accuracy.s2_geolocation_ce95_m} m CE95 ⊕ hold-out)</span>}
             </dd>
           </>
         )}
@@ -71,9 +78,10 @@ export function RegistrationReportView({ report, files, jobId }: { report: Regis
         <dd>{report.inputs.time_gap_hours.toFixed(1)} h · pixels communs {(report.inputs.clear_fraction * 100).toFixed(1)} %</dd>
         {report.fusion && (
           <>
-            <dt>Tenseur fusionné</dt>
+            <dt>{__DEV_INFO__ ? "Tenseur fusionné" : "Cube fusionné"}</dt>
             <dd>
-              {report.fusion.band_count} bandes ({report.fusion.msi_band_count} S2 + {report.fusion.hsi_band_count} HSI) ·{" "}
+              {report.fusion.band_count} bandes
+              {__DEV_INFO__ && ` (${report.fusion.msi_band_count} S2 + ${report.fusion.hsi_band_count} HSI)`} ·{" "}
               {mb(report.fusion.size_bytes)}
             </dd>
             {report.fusion.sharpening && (
@@ -81,7 +89,7 @@ export function RegistrationReportView({ report, files, jobId }: { report: Regis
                 <dt>Passage à 10 m</dt>
                 <dd>
                   {sharpeningLabel(report.fusion.sharpening)}
-                  {report.fusion.hsi_bin && report.fusion.hsi_bin > 1 ? ` · bandes EMIT moyennées par ${report.fusion.hsi_bin}` : ""}
+                  {report.fusion.hsi_bin && report.fusion.hsi_bin > 1 ? ` · moyenne par ${report.fusion.hsi_bin}` : ""}
                   {__DEV_INFO__ && report.fusion.sharpening.backend ? ` · calcul ${report.fusion.sharpening.backend}` : ""}
                 </dd>
               </>
@@ -91,11 +99,16 @@ export function RegistrationReportView({ report, files, jobId }: { report: Regis
       </dl>
       <details>
         <summary>Limites de la mesure</summary>
-        <ul className="muted small">
-          {report.limitations.map((l) => (
-            <li key={l}>{l}</li>
-          ))}
-        </ul>
+        {__DEV_INFO__ ? <ul className="muted small">
+          {report.limitations.map((l) => <li key={l}>{l}</li>)}
+        </ul> : <>
+          <p className="muted small">
+            La RMSE résume les décalages mesurés. La précision absolue se vérifie avec des points de contrôle terrain.
+          </p>
+          {report.fusion?.sharpening?.method === "mhfu" && (
+            <p className="muted small">MHFU-former a été entraîné à Benguerir. Vérifiez les signatures minérales sur votre site.</p>
+          )}
+        </>}
       </details>
       <h3>Téléchargements</h3>
       <ul className="files">

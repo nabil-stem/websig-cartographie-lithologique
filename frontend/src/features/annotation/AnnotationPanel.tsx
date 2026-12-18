@@ -200,11 +200,12 @@ export function AnnotationPanel({ map, lastClick, cubeJobId, active }: {
         <button type="button" className={`btn ${mode === "seed" ? "" : "btn--ghost"}`} aria-pressed={mode === "seed"} aria-keyshortcuts="G" onClick={() => setMode("seed")}>Placer des graines <kbd aria-hidden="true">G</kbd></button>
       </div>
       <h2>Annotation lithologique</h2>
-      <p className="muted small">{mode === "seed" ? `Cliquez sur la carte pour ajouter une graine de la classe « ${activeClass} ».` : "Cliquez sur la carte pour comparer les profils spectraux."}</p>
+      {(mode === "seed" || __DEV_INFO__) && <p className="muted small">
+        {mode === "seed" ? `Cliquez sur la carte pour ajouter une graine « ${activeClass} ».` : "Cliquez sur la carte pour comparer les profils spectraux."}
+      </p>}
       {active && mode === "inspect" && <div>
         <h3>Inspecteur spectral</h3>
         <SpectralInspector cubeJobId={cubeJobId} click={inspectClick} />
-        <p className="legend muted">Tirets : creux d'absorption diagnostiques (Fe³⁺, Al-OH, Si-OH, CO₃) ; pointillés : indice faible carbonate-fluorapatite ; bandes grisées : absorption atmosphérique (inutilisables).</p>
       </div>}
       <h3>Classes lithologiques</h3>
       {presetError && <div className="annotation-warning" role="alert"><p>{presetError}</p>
@@ -231,17 +232,24 @@ export function AnnotationPanel({ map, lastClick, cubeJobId, active }: {
         <label className="field">Nom de la classe<input type="text" value={customName} required maxLength={60} onChange={(e) => setCustomName(e.target.value)} /></label>
         <button type="submit" className="btn" disabled={!customName.trim()}>Créer la classe</button>
       </form>}
-      <p className="muted small">≥ 5 graines par classe recommandées. Les effectifs inférieurs à 5 sont en orange.</p>
+      <p className="muted small">
+        {__DEV_INFO__ ? "≥ 5 graines par classe recommandées. Les effectifs inférieurs à 5 sont en orange." : "Visez au moins 5 graines par classe."}
+      </p>
       {storageError && <p className="annotation-warning" role="alert">{storageError}</p>}
       <SeedTable seeds={seeds} onRemove={remove} onClear={clear} />
       <SeedCsvImport presets={presets} classes={classes} activeClass={activeClass} onAppend={appendCsv} />
-      {!cubeJobId && <p className="annotation-warning">Lancez d'abord un recalage avec export COG dans l'onglet Recalage.</p>}
+      {!cubeJobId && (mode === "seed" || __DEV_INFO__) && <p className="annotation-warning">
+        {__DEV_INFO__ ? "Lancez d'abord un recalage avec export COG dans l'onglet Recalage." : "Préparez un cube dans Recalage."}
+      </p>}
       <SegmentationForm params={params} onChange={setParams} classCount={counts.size} disabled={!cubeJobId || !seeds.length}
         running={running} onStart={() => void start()} />
       {error && <p className="error" role="alert">{error}</p>}
       {jobId && <SegmentationJob key={`${jobId}-${monitorAttempt}`} jobId={jobId} onStatus={receiveStatus}
         onCancel={() => void cancel()} onRetry={() => setMonitorAttempt((v) => v + 1)} />}
-      {jobCube && jobCube !== cubeJobId && <p className="annotation-warning">La dernière propagation concerne un autre cube. Lancez un nouveau calcul pour le cube affiché.</p>}
+      {jobCube && jobCube !== cubeJobId && <p className="annotation-warning">
+        {__DEV_INFO__ ? "La dernière propagation concerne un autre cube. Lancez un nouveau calcul pour le cube affiché."
+          : "Le cube actif a changé. Relancez la propagation."}
+      </p>}
       {completed && !report && !resultError && <p className="muted small" role="status">Chargement des polygones et du rapport…</p>}
       {resultError && <div role="alert" className="annotation-warning"><p>{resultError}</p>
         <button type="button" className="btn btn--ghost" onClick={() => setResultAttempt((v) => v + 1)}>Recharger le résultat</button>

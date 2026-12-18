@@ -26,20 +26,21 @@ export function SearchResults({ result, request, shownKey, acquireDisabled, onSh
 
   return (
     <section className="data-section" aria-labelledby="data-results-title">
-      <h3 id="data-results-title">3. Résultats</h3>
+      <h3 id="data-results-title">{__DEV_INFO__ && "3. "}Résultats</h3>
       <p className="muted small">
-        {result.emit.length} granule(s) EMIT · {result.sentinel2.length} produit(s) Sentinel-2 ·{" "}
-        {pairs.length} paire(s) recommandée(s)
+        {__DEV_INFO__
+          ? `${result.emit.length} granule(s) EMIT · ${result.sentinel2.length} produit(s) Sentinel-2 · ${pairs.length} paire(s) recommandée(s)`
+          : `EMIT ${result.emit.length} · Sentinel-2 ${result.sentinel2.length} · Paires ${pairs.length}`}
       </p>
 
       {nothing ? (
         <div className="data-empty" role="status">
           <p>Aucune scène ne correspond aux critères.</p>
-          <ul>
+          {__DEV_INFO__ ? <ul>
             <li>élargissez la période ;</li>
             <li>augmentez le seuil de nuages (actuellement {request.max_cloud} %) ;</li>
             <li>agrandissez ou déplacez l'emprise (EMIT a une fauchée d'environ 75 km et une revisite irrégulière).</li>
-          </ul>
+          </ul> : <p>Élargissez la période, le seuil de nuages ou l’emprise.</p>}
         </div>
       ) : (
         <>
@@ -49,13 +50,13 @@ export function SearchResults({ result, request, shownKey, acquireDisabled, onSh
               {bothSensors ? (
                 <>
                   <p>Aucune image Sentinel-2 à moins de {request.s2_max_window_days} jour(s) d'une image EMIT.</p>
-                  <ul>
+                  {__DEV_INFO__ ? <ul>
                     <li>augmentez la fenêtre élargie (jours) ;</li>
                     <li>élargissez la période ou le seuil de nuages.</li>
-                  </ul>
+                  </ul> : <p>Augmentez la fenêtre Sentinel-2.</p>}
                 </>
               ) : (
-                <p>Les paires nécessitent les deux capteurs : cochez EMIT et Sentinel-2.</p>
+                <p>Sélectionnez EMIT et Sentinel-2 pour rechercher des paires.</p>
               )}
             </div>
           ) : (
@@ -83,7 +84,7 @@ export function SearchResults({ result, request, shownKey, acquireDisabled, onSh
                         à ±{fmt(p.window_days)} j : {p.s2_dates.map(fmtDate).join(", ")}
                       </dd>
                       <dt>Plus proche</dt><dd>{fmt(p.gap_hours, 1)} h d'écart</dd>
-                      <dt>Nuages S2</dt><dd>max {fmtPct(p.s2_cloud_max)} par scène (retirés pixel par pixel)</dd>
+                      <dt>Nuages S2</dt><dd>max {fmtPct(p.s2_cloud_max)} par scène{__DEV_INFO__ && " (retirés pixel par pixel)"}</dd>
                       <dt>Couverture</dt><dd>{fmtPct(p.coverage_pct)} de l'emprise</dd>
                       <dt>Tuiles S2 (MGRS)</dt><dd>{mgrsList(p.s2_ids, s2)}</dd>
                     </dl>

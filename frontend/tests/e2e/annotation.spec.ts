@@ -116,9 +116,21 @@ test("Les forages guident la propagation et le clic affiche le spectre", async (
   expect(pixel.cube).toBe(cubeJobId);
   expect(pixel.valid).toBe(true);
   expect(pixel.hsi.length).toBeGreaterThan(0);
-  const chart = page.locator(".js-plotly-plot .main-svg").first();
+  const plot = page.locator(".js-plotly-plot");
+  const chart = plot.locator(".main-svg").first();
   await expect(chart).toBeVisible();
-  await expect(page.getByText("Sentinel-2 (dernier)", { exact: true })).toBeVisible();
+  await expect(plot.getByText(/^Sentinel-2(?: \(dernier\))?$/)).toBeVisible();
+
+  // The full legend wraps when three pixels, Sentinel-2 and the reference are shown.
+  for (let expectedTraces = 4; expectedTraces <= 5; expectedTraces++) {
+    await page.locator("canvas.maplibregl-canvas").click();
+    await expect(plot.locator(".legendtext")).toHaveCount(expectedTraces);
+  }
+  await expect.poll(() => plot.evaluate((element) => {
+    const title = element.querySelector(".xtitle")!.getBoundingClientRect();
+    const legend = element.querySelector(".legend")!.getBoundingClientRect();
+    return title.top >= legend.bottom && title.bottom <= element.getBoundingClientRect().bottom;
+  })).toBe(true);
   await chart.scrollIntoViewIfNeeded();
   await saveFigure(page, testInfo, "inspecteur-spectral.png");
 });

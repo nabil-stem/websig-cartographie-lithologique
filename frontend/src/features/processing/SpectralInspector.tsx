@@ -43,13 +43,13 @@ export function SpectralInspector({ cubeJobId, click }: { cubeJobId: string | nu
 
   const series = useMemo<SpectrumSeries[]>(() => {
     const pixels = spectra.flatMap((s, i) => {
-        const label = `${s.lat.toFixed(4)}° N, ${s.lon.toFixed(4)}°`;
+        const label = `${s.lat.toFixed(4)}°${__DEV_INFO__ ? " N" : ""}, ${s.lon.toFixed(4)}°`;
         const hsi = withGaps(s.hsi);
         return [
-          { name: `HSI ${i === 0 ? "(dernier) " : ""}${label}`, wavelengthsNm: hsi.x, reflectance: hsi.y },
+          { name: `HSI ${__DEV_INFO__ && i === 0 ? "(dernier) " : ""}${label}`, wavelengthsNm: hsi.x, reflectance: hsi.y },
           ...(i === 0
             ? [{
-                name: "Sentinel-2 (dernier)",
+                name: __DEV_INFO__ ? "Sentinel-2 (dernier)" : "Sentinel-2",
                 wavelengthsNm: s.sentinel2.map((b) => b.wavelength_nm),
                 reflectance: s.sentinel2.map((b) => b.reflectance),
                 mode: "markers" as const,
@@ -63,24 +63,28 @@ export function SpectralInspector({ cubeJobId, click }: { cubeJobId: string | nu
     return [
       ...pixels,
       {
-        name: `Référence phosphate (schématique${ref.scaled ? ", mise à l'échelle" : ""})`,
+        name: "Référence phosphate",
         wavelengthsNm: ref.x,
         reflectance: ref.y,
         color: REFERENCE_COLOR,
         dash: "dash",
-        hoverNote: "forme de référence (non mesurée)",
+        hoverNote: __DEV_INFO__ && ref.scaled ? "forme ajustée au pixel (1000–1300 nm)" : "forme de référence (non mesurée)",
       },
     ];
   }, [spectra, showReference]);
 
   if (!cubeJobId) {
-    return <p className="muted">Lancez d'abord un recalage avec export COG (onglet Recalage).</p>;
+    return <p className="muted">
+      {__DEV_INFO__ ? "Lancez d'abord un recalage avec export COG (onglet Recalage)." : "Préparez un cube dans Recalage."}
+    </p>;
   }
   return (
     <>
       <p className="muted small">
-        {click ? `Pixel ${spectra[0] ? `l.${spectra[0].row} c.${spectra[0].col}` : "…"} — cliquez ailleurs pour comparer (3 derniers).`
-          : "Cliquez sur la carte pour afficher le profil spectral du pixel."}
+        {click ? (
+          <>Pixel {spectra[0] ? `l.${spectra[0].row} c.${spectra[0].col}` : "…"}{" · "}
+            {__DEV_INFO__ ? "Cliquez ailleurs pour comparer les 3 derniers pixels." : "Cliquez ailleurs pour comparer."}</>
+        ) : "Cliquez sur la carte pour afficher un spectre."}
       </p>
       {error && <p className="error">{error}</p>}
       <label className="small">
@@ -89,16 +93,26 @@ export function SpectralInspector({ cubeJobId, click }: { cubeJobId: string | nu
       </label>
       {showReference && (
         <p className="muted small">
-          Forme schématique tirée de la littérature, pas un spectre mesuré, ramenée à la luminosité du dernier pixel
-          (1000–1300 nm). La francolite n'a presque aucun creux propre entre 2000 et 2500 nm. Un pixel compatible
-          avec le phosphate montre un creux CO₃ (2330 nm) faible et un spectre plat entre 2230 et 2400 nm, sans le
-          creux marqué de la dolomie. Il montre aussi un creux Al-OH (2205 nm) faible, ce qui écarte les marnes et
-          les argiles. L'inflexion vers 2150 nm, si elle est visible, ne fait qu'appuyer le diagnostic.
+          {__DEV_INFO__ ? <>
+            Forme schématique tirée de la littérature, pas un spectre mesuré, ramenée à la luminosité du dernier pixel
+            (1000–1300 nm). La francolite n'a presque aucun creux propre entre 2000 et 2500 nm. Un pixel compatible
+            avec le phosphate montre un creux CO₃ (2330 nm) faible et un spectre plat entre 2230 et 2400 nm, sans le
+            creux marqué de la dolomie. Il montre aussi un creux Al-OH (2205 nm) faible, ce qui écarte les marnes et
+            les argiles. L'inflexion vers 2150 nm, si elle est visible, ne fait qu'appuyer le diagnostic.
+          </> : <>
+            Référence schématique ajustée à la luminosité du pixel si disponible. Un profil compatible avec le
+            phosphate est presque plat entre 2230 et 2400 nm, avec de faibles creux Al-OH (2205 nm) et CO₃ (2330 nm).
+          </>}
         </p>
       )}
       <Suspense fallback={<div className="chart muted">Chargement du graphique…</div>}>
         <SpectralChart series={series} height={300} />
       </Suspense>
+      <p className="legend muted">
+        {__DEV_INFO__
+          ? "Tirets : creux d'absorption diagnostiques (Fe³⁺, Al-OH, Si-OH, CO₃) ; pointillés : indice faible carbonate-fluorapatite ; bandes grisées : absorption atmosphérique (inutilisables)."
+          : "Tirets pour les creux, pointillés pour l’indice faible à 2150 nm. En gris, l’absorption atmosphérique."}
+      </p>
       {spectra[0] && !spectra[0].valid && <p className="muted small">Pas de données HSI à ce pixel (hors trace EMIT ou nuage).</p>}
     </>
   );

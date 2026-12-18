@@ -63,11 +63,19 @@ export function SpectralChart({ series, height = 300, xRange = [380, 2500], show
       })),
       {
         uirevision: uiRevision,
-        height, margin: { l: 48, r: 12, t: 12, b: 40 }, paper_bgcolor: "rgba(0,0,0,0)",
+        height, margin: { l: 48, r: 12, t: 24, b: 52 }, paper_bgcolor: "rgba(0,0,0,0)",
         plot_bgcolor: "rgba(0,0,0,0)", font: { color: fg, size: 11 },
-        xaxis: { title: { text: "Longueur d'onde (nm)" }, range: xRange, gridcolor: "rgba(128,128,128,.2)" },
+        xaxis: {
+          title: { text: "Longueur d'onde (nm)", standoff: 8 }, automargin: true,
+          range: xRange, gridcolor: "rgba(128,128,128,.2)",
+        },
         yaxis: { title: { text: "Réflectance" }, rangemode: "tozero", gridcolor: "rgba(128,128,128,.2)" },
-        showlegend: showLegend, legend: { orientation: "h", y: -0.25 }, shapes, annotations,
+        showlegend: showLegend,
+        legend: {
+          orientation: "h", xref: "container", x: 0, xanchor: "left",
+          yref: "container", y: 1 - 28 / height, yanchor: "top", // Leave space for the modebar.
+        },
+        shapes, annotations,
       },
       { displaylogo: false, responsive: true },
     );

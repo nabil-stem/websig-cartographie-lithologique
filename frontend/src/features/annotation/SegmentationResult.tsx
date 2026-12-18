@@ -32,11 +32,12 @@ export function SegmentationResult({ report, opacity, onOpacity, onValidationPla
           : report.method.method === "svm" ? "Classification SVM" : "Croissance de région"}</dd>
         {report.svm && (
           <><dt>Exactitude estimée</dt><dd>
-            {report.svm.cv
-              ? <>{Math.round(report.svm.cv.oa * 100)} % des exemples bien classés (κ {report.svm.cv.kappa.toFixed(2).replace(".", ",")}),
-                  validation croisée en {report.svm.cv.folds} groupes de graines entières
-                  <span className="muted"> · mesurée près des graines : la carte entière se vérifie sur le terrain</span></>
-              : <span className="muted">non estimée (au moins 2 graines par classe nécessaires)</span>}
+            {report.svm.cv ? <>
+              {Math.round(report.svm.cv.oa * 100)} %{__DEV_INFO__ ? " des exemples bien classés" : " près des graines"}
+              {" "}(κ {report.svm.cv.kappa.toFixed(2).replace(".", ",")})
+              {__DEV_INFO__ && <>, validation croisée en {report.svm.cv.folds} groupes de graines entières
+                <span className="muted"> · mesurée près des graines : la carte entière se vérifie sur le terrain</span></>}
+            </> : <span className="muted">non estimée (au moins 2 graines par classe nécessaires)</span>}
           </dd>
           <dt>Exemples</dt><dd>{Object.entries(report.svm.examples).map(([k, v]) => `${k} : ${v} (${report.svm!.seeds[k]} graines)`).join(" · ")}</dd></>
         )}
@@ -54,7 +55,9 @@ export function SegmentationResult({ report, opacity, onOpacity, onValidationPla
       </dl>
       <div className="annotation-table-wrap" tabIndex={0} role="region" aria-label="Résultats par classe">
         <table className="annotation-table">
-          <caption className="muted small">Bilan par classe · graines utilisées / données · pixels propagés → après SWIR → finaux</caption>
+          <caption className="muted small">{__DEV_INFO__
+            ? "Bilan par classe · graines utilisées / données · pixels propagés → après SWIR → finaux"
+            : "Graines retenues / fournies · pixels propagés → filtrés SWIR → finaux"}</caption>
           <thead><tr><th scope="col">Classe</th><th scope="col">Graines</th><th scope="col">Pixels</th><th scope="col">Surface (ha)</th><th scope="col">Polygones</th><th scope="col">SAM moyen (°)</th></tr></thead>
           <tbody>{report.classes.map((c) => <tr key={c.code}>
             <th scope="row"><span className="annotation-dot" style={{ backgroundColor: c.color }} />{c.name}</th>
@@ -73,8 +76,12 @@ export function SegmentationResult({ report, opacity, onOpacity, onValidationPla
         </li>)}</ul>
       </details>}
       <details><summary>Limites de l'interprétation</summary>
-        <p className="muted small">Le rééchantillonnage HSI à 10 m ne crée pas de détail à 10 m. « Compatible phosphate » ne remplace pas une validation géologique.</p>
-        <ul className="muted small">{report.limitations.map((text, i) => <li key={i}>{readableDetail(__DEV_INFO__ ? text : text.replace(/ \(ADR-\d+\)/g, ""), "Validez l’interprétation sur le terrain.")}</li>)}</ul>
+        {__DEV_INFO__ ? <>
+          <p className="muted small">Le rééchantillonnage HSI à 10 m ne crée pas de détail à 10 m. « Compatible phosphate » ne remplace pas une validation géologique.</p>
+          <ul className="muted small">{report.limitations.map((text, i) => <li key={i}>{readableDetail(text, "Validez l’interprétation sur le terrain.")}</li>)}</ul>
+        </> : <p className="muted small">
+          La mesure hyperspectrale reste à la résolution du capteur. Calibrez les seuils sur des affleurements connus.
+        </p>}
       </details>
       <h3>Téléchargements SIG</h3>
       <ul className="files">{DOWNLOADS.map(([key, label]) => <li key={key}>
