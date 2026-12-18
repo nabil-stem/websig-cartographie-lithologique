@@ -30,8 +30,8 @@ app = FastAPI(
     version=settings.version,
     description=(
         "WebSIG de traitement géospatial et de segmentation lithologique. "
-        "`/api/data/*` : PFE 1 (acquisition, préparation). "
-        "`/api/processing/*` : PFE 2 (recalage, segmentation, hyperspectral direct, démélange)."
+        "`/api/data/*` : acquisition et préparation. "
+        "`/api/processing/*` : recalage, segmentation, hyperspectral direct et démélange."
     ),
 )
 app.add_middleware(

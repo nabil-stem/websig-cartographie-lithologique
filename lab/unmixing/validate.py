@@ -1,4 +1,4 @@
-"""C3 validation of the M5 unmixing chain on public data with known answers.
+"""C3 validation of the unmixing chain on public data with known answers.
 
 * DC1 (simulated, 5 USGS minerals) and Samson (real, 3 materials): endmember angle (SAD) and
   abundance RMSE of HySime → VCA → FCLS, against the reference endmembers / abundances.

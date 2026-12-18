@@ -195,7 +195,9 @@ six==1.17.0
 starlette==1.10.0
     # via fastapi
 threadpoolctl==3.8.0
-    # via scikit-learn
+    # via
+    #   websig-lithologie-backend (pyproject.toml)
+    #   scikit-learn
 tifffile==2026.11.26
     # via scikit-image
 typing-extensions==4.16.0

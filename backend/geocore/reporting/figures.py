@@ -1,7 +1,7 @@
 """Report figures for the geologist (matplotlib object API, no pyplot global state: thread-safe
 inside Celery workers). French labels, print-ready sizes; every function returns a Figure.
 
-Coordinates are projected metres (the cube CRS, UTM). Shift convention follows Module 3:
+Coordinates are projected metres (the cube CRS, UTM). Shift convention follows the registration:
 ``dy > 0`` = south, ``dx > 0`` = east (pixels).
 """
 
@@ -413,7 +413,7 @@ def ndvi_figure(sensitivity: dict[str, float], chosen: float) -> Figure:
 
 
 # --------------------------------------------------------------------------------------------
-# 5. Registration (Module 3)
+# 5. Registration
 
 
 def registration_figure(windows: Sequence[dict], resolution_m: float, grid_rows: int,

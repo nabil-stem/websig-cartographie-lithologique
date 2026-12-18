@@ -6,9 +6,10 @@ Two pixel-wise (spectrum-only) models, CPU, small on purpose:
 * ``specformer`` — SpectralFormer-style transformer (Hong et al., IEEE TGRS 2022): the spectrum is
   cut into groups of ``GROUP`` adjacent bands, each group is a token (group-wise spectral
   embedding), plus a CLS token and learned positional embeddings, then 2 pre-norm transformer
-  layers (d = 64, 4 heads, ~70 k parameters). Not implemented: the cross-layer adaptive fusion skips and the
-  patch-wise (spatial) variant — spatial patches would make random-CV leakage even larger. The
-  supervisor's "MHSU-Former" could not be found; this is the closest well-documented design.
+  layers (d = 64, 4 heads, ~70 k parameters). Not implemented: the cross-layer adaptive fusion
+  skips and the patch-wise (spatial) variant — spatial patches would increase random-CV leakage.
+  The supervisor's method is MHFu-former (Wang et al., 2025, doi:10.1016/j.jag.2025.104843),
+  a hyperspectral/multispectral fusion model, not a classifier; see ../fusion/RESULTS.md, 8.4.
 
 No leakage: per-band standardisation uses training-fold statistics only; there is no early
 stopping on test pixels — every model trains for a fixed ``STEPS`` mini-batch iterations (AdamW,
@@ -43,7 +44,17 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 
 from run_classifiers import (  # noqa: E402
-    CONFIGS, KEY, REGIMES, RESULTS, SEED, cap_per_class, load, make_folds, scores, summarise, test_subset,
+    CONFIGS,
+    KEY,
+    REGIMES,
+    RESULTS,
+    SEED,
+    cap_per_class,
+    load,
+    make_folds,
+    scores,
+    summarise,
+    test_subset,
 )
 
 STEPS = 1000          # fixed number of mini-batch iterations per model and fold
@@ -60,8 +71,8 @@ class CNN1D(nn.Module):
         super().__init__()
         def block(i, o, k):
             return nn.Sequential(nn.Conv1d(i, o, k, padding=k // 2), nn.BatchNorm1d(o), nn.ReLU())
-        self.features = nn.Sequential(block(1, 32, 7), nn.MaxPool1d(2), block(32, 64, 5), nn.MaxPool1d(2),
-                                      block(64, 64, 3), nn.AdaptiveAvgPool1d(8))
+        self.features = nn.Sequential(block(1, 32, 7), nn.MaxPool1d(2), block(32, 64, 5),
+                                      nn.MaxPool1d(2), block(64, 64, 3), nn.AdaptiveAvgPool1d(8))
         self.head = nn.Sequential(nn.Flatten(), nn.Linear(64 * 8, 128), nn.ReLU(), nn.Dropout(0.3),
                                   nn.Linear(128, n_classes))
 
@@ -134,7 +145,8 @@ def main() -> None:
 
 def run_model(model_name: str, datasets_: list[str]) -> None:
     out_csv = RESULTS / f"metrics_deep_{model_name}.csv"
-    done = set(map(tuple, pd.read_csv(out_csv, usecols=KEY, dtype=str).values.tolist())) if out_csv.exists() else set()
+    done = (set(map(tuple, pd.read_csv(out_csv, usecols=KEY, dtype=str).values.tolist()))
+            if out_csv.exists() else set())
     for name in datasets_:
         pixels, features, classes = load(name)
         x = features["spectre"]
@@ -150,14 +162,18 @@ def run_model(model_name: str, datasets_: list[str]) -> None:
                     t0 = time.perf_counter()
                     pred = fit_predict(model_name, x[train], pixels.y[train], x[test], SEED + k)
                     elapsed = time.perf_counter() - t0
-                    row = dict(zip(KEY, key)) | scores(pixels.y[test], pred, classes) | {
+                    row = dict(zip(KEY, key, strict=True)) | scores(
+                        pixels.y[test], pred, classes) | {
                         "n_train": len(train), "n_test": len(test), "seconds": round(elapsed, 2),
                         "params": json.dumps({"steps": STEPS, "batch": BATCH}),
-                        "confusion": json.dumps(confusion_matrix(pixels.y[test], pred, labels=classes).tolist()),
+                        "confusion": json.dumps(
+                            confusion_matrix(pixels.y[test], pred, labels=classes).tolist()),
                     }
-                    pd.DataFrame([row]).to_csv(out_csv, mode="a", header=not out_csv.exists(), index=False)
+                    pd.DataFrame([row]).to_csv(out_csv, mode="a", header=not out_csv.exists(),
+                                               index=False)
                     print(f"{name:16s} {protocol:8s} n={regime:>4s} {model_name:10s} fold {k}: "
-                          f"OA={row['OA']:.3f} kappa={row['kappa']:.3f} ({elapsed:.1f}s)", flush=True)
+                          f"OA={row['OA']:.3f} kappa={row['kappa']:.3f} ({elapsed:.1f}s)",
+                          flush=True)
 
 
 if __name__ == "__main__":

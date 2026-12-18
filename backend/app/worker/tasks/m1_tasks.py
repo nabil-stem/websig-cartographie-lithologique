@@ -1,9 +1,9 @@
-"""PFE 1 Celery task: acquire (EMIT download / Sentinel-2 windowed COG read) and prepare scenes.
+"""Celery task: acquire (EMIT download / Sentinel-2 windowed COG read) and prepare scenes.
 
 Sentinel-2: only the ROI window of each band is read from the public COGs (HTTP range requests),
 so no 1 GB tile is downloaded. EMIT: the reflectance granule is downloaded once (resumable,
 size + checksum verified), then clipped to the ROI on its native grid. Both end as prepared scenes
-in data/interim (SceneProduct contract) consumed unchanged by Modules 3 and 4.
+in data/interim (SceneProduct contract) consumed unchanged by registration and annotation.
 """
 
 from __future__ import annotations
@@ -27,7 +27,11 @@ from app.worker.celery_app import celery_app
 from app.worker.tasks.progress import celery_progress
 from geocore.acquisition.cmr_emit import parse_datetime, search_emit
 from geocore.acquisition.composite import composite_s2
-from geocore.acquisition.download import RETRYABLE_HTTP_STATUS, RetryableDownloadError, download_file
+from geocore.acquisition.download import (
+    RETRYABLE_HTTP_STATUS,
+    RetryableDownloadError,
+    download_file,
+)
 from geocore.acquisition.stac_s2 import S2Item, read_s2_window, search_s2
 from geocore.io.clip import clip_to_polygon
 from geocore.io.emit import read_emit_l3
@@ -266,8 +270,8 @@ def _acquire(label, bbox, emit_id, s2_ids, roi, s2_composite, job_id,
             checksum=granule["checksum"],
             checksum_algorithm=granule["checksum_algorithm"],
             partial_path=dest.with_name(f"{dest.name}.{job_id}.part"), max_retries=0,
-            progress=lambda p, step, msg="": report(start + 0.5 * (1 - start) * p,
-                                                    "emit_download", f"Téléchargement EMIT · {msg}"),
+            progress=lambda p, step, msg="": report(
+                start + 0.5 * (1 - start) * p, "emit_download", f"Téléchargement EMIT · {msg}"),
         ), "Téléchargement NASA EMIT")
         (dest.parent / "download.json").write_text(json.dumps({
             **{k: v for k, v in info.items() if k != "path"}, "url": granule["data_url"],

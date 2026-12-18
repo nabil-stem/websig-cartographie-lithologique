@@ -1,7 +1,7 @@
 """Celery application shared by the API (to submit) and the workers (to execute).
 
 Dev on Windows:  celery -A app.worker.celery_app worker --pool=solo -l info
-Docker (Linux):  celery -A app.worker.celery_app worker -l info --concurrency=2
+Docker (Linux):  celery -A app.worker.celery_app worker -l info --concurrency=1
 """
 
 from __future__ import annotations

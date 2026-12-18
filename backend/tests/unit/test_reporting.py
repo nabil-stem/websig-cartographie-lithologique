@@ -23,8 +23,8 @@ def test_notes_are_escaped_and_structured():
 
 
 def test_workflow_figure_renders_png_and_svg():
-    fig = workflow_figure([("Module 4", [Stage("Graines", "18", "data"),
-                                         Stage("Propagation", "SAM 3°"),
-                                         Stage("Polygones", "12", "output")])])
+    fig = workflow_figure([("Segmentation", [Stage("Graines", "18", "data"),
+                                             Stage("Propagation", "SAM 3°"),
+                                             Stage("Polygones", "12", "output")])])
     assert render(fig, "png", 60)[:8] == b"\x89PNG\r\n\x1a\n"
     assert b"<svg" in render(fig, "svg")[:2000]

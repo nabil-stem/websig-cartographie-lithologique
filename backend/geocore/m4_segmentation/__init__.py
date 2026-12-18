@@ -1,4 +1,4 @@
-"""Module 4 — seeded semi-automatic segmentation, geological filters, vectorisation."""
+"""Seeded semi-automatic segmentation, geological filters, vectorisation."""
 
 from .export import export_geojson, export_gpkg, export_mask_tif, export_shapefile_zip
 from .filters import (

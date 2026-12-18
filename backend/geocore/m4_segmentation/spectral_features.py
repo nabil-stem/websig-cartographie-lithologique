@@ -1,4 +1,4 @@
-"""Diagnostic absorption features used by the M4 "validation des creux d'absorption SWIR".
+"""Diagnostic absorption features used by the "validation des creux d'absorption SWIR".
 
 Rationale and sources: docs/decisions/ADR-001-swir-absorption-features.md.
 Key point: carbonate-fluorapatite (francolite) has **no strong diagnostic VNIR-SWIR band**

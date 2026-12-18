@@ -40,7 +40,7 @@ passent en fin de liste. Khouribga : 1 granule (19/08/2022, 89 %), composite des
 **Temps.** Zone de démonstration 5 × 5 km : une date 8 s, composite de 2 dates 18 s (83 s avant le
 regroupement des bandes). Zone de développement 23 × 22 km : composite de 2 dates en 43–56 s.
 
-**Recalage M3** (Khouribga, même scène EMIT, mêmes paramètres que l'application) :
+**Recalage** (Khouribga, même scène EMIT, mêmes paramètres que l'application) :
 
 | Référence Sentinel-2 | RMSE avant → après | Hold-out | Corrélation moyenne |
 |---|---|---|---|

@@ -4,7 +4,9 @@ Only native HSI reflectance is interpolated: displacement, CRS change and
 upsampling are composed as coordinates before one bilinear sample per band.
 With ``sharpening="hybrid"`` each sampled band is then multiplied by a Sentinel-2 spatial
 modulation factor (see ``sharpen.py``); the Sentinel-2 low-pass is sampled through the very same
-coordinates, so the factor carries only real 10 m detail.
+coordinates, so the factor carries only real 10 m detail. With ``sharpening="cnmf"`` the HSI bands
+are rebuilt from endmember spectra and 10 m abundances (see ``cnmf.py``), in two passes over the
+blocks; the bilinear sample still defines nodata and is kept where Sentinel-2 is unusable.
 MHFU-former samples the registered HSI on a nested 60 m grid and infers overlapping 10 m patches.
 """
 
@@ -25,6 +27,7 @@ from rasterio.warp import reproject
 from rasterio.windows import Window
 from scipy.ndimage import map_coordinates
 
+from . import cnmf as cnmf_fusion
 from . import mhfu
 from .grid import CommonGrid
 from .grid_build import Transform, _metric_crs, _north_up_transform
@@ -114,13 +117,14 @@ def fuse_to_cog(
 
     Transforms are (a,b,c,d,e,f), as in CommonGrid. Sample moving at p+d(p):
     dx>0 samples east and dy>0 samples south, in common-grid pixel units.
-    Bilinear and hybrid fusion stream rows_per_block rows per iteration. Their backend is
+    Bilinear, hybrid and CNMF fusion stream rows_per_block rows per iteration (CNMF makes two
+    passes: 10 m abundances first, then the rebuilt bands). Their backend is
     "auto" | "cpu" | "gpu" (default: WEBSIG_USE_GPU, else auto).
     MHFU-former runs on CPU with native bands, averaging mhfu_hsi_bin bands after inference.
     """
-    methods = {"bilinear": "bilinéaire", "hybrid": "hybride", "mhfu": "MHFU-former"}
+    methods = {"bilinear": "bilinéaire", "hybrid": "hybride", "cnmf": "CNMF", "mhfu": "MHFU-former"}
     if sharpening not in methods:
-        raise ValueError("sharpening must be 'bilinear', 'hybrid' or 'mhfu'")
+        raise ValueError("sharpening must be 'bilinear', 'hybrid', 'cnmf' or 'mhfu'")
     msi, hsi = np.asarray(msi), np.asarray(hsi)
     if any(cube.ndim != 3 or not all(cube.shape) for cube in (msi, hsi)):
         raise ValueError("MSI and HSI must be nonempty (bands, rows, cols) arrays")
@@ -229,13 +233,24 @@ def fuse_to_cog(
             if fit is not None:
                 ms_up = xp.stack([sample(ms_lr_dev[k], coordinates) for k in range(n_msi)])
                 factors = block_factors(fit, ms_block, ms_up, xp)
+            rebuilt = None
+            if cnmf_ready is not None:
+                # np.array copies: no view keeps the memory-mapped file open.
+                rebuilt = (
+                    cnmf_fusion.reconstruct(cnmf_ready, xp.asarray(
+                        np.array(abundance_store[:, row_start:row_start + rows]))),
+                    xp.asarray(usable_store[row_start:row_start + rows]))
             block = output_block(ms_block)
 
-            def interpolate(position: int, coordinates=coordinates, factors=factors):
+            def interpolate(position: int, coordinates=coordinates, factors=factors,
+                            rebuilt=rebuilt):
                 values = sample(hsi_dev[position], coordinates)
                 factor = None if factors is None else factors.factor(position)
                 if factor is not None:
                     values *= factor
+                if rebuilt is not None:
+                    fused, usable = rebuilt
+                    values = xp.where(usable & xp.isfinite(values), fused[position], values)
                 return _scaled_int16(values, scale, nodata, xp)
 
             positions = range(len(selected))
@@ -269,6 +284,8 @@ def fuse_to_cog(
                 block[band] = _scaled_int16(image, scale, nodata)
             yield y, block
 
+    fit = cfit = None
+    abundance_store = usable_store = cnmf_ready = None
     if sharpening == "mhfu":
         blocks = mhfu_blocks()
         block_count = len(mhfu.patch_starts(height))
@@ -281,23 +298,31 @@ def fuse_to_cog(
         be = select_backend(backend)
         xp, ndi = be.xp, be.ndimage
         hsi_sel = np.ascontiguousarray(hsi[selected], dtype="float32")
-        fit = ms_lr = None
-        if sharpening == "hybrid":
+        ms_lr = None
+        if sharpening in ("hybrid", "cnmf"):
             if progress:
-                progress(0.0, "fusion", "Affinement hybride : ajustement à 60 m")
+                label = ("Affinement hybride : ajustement" if sharpening == "hybrid"
+                         else "CNMF : démélange")
+                progress(0.0, "fusion", f"{label} à 60 m")
             ms_lr = _msi_on_hsi_grid(
                 msi, msi_affine, msi_crs, hsi_sel.shape[1:], hsi_affine, hsi_crs, model, grid60,
             )
-            fit = fit_hybrid(hsi_sel, ms_lr, wavelengths[selected], list(msi_band_names))
+            if sharpening == "hybrid":
+                fit = fit_hybrid(hsi_sel, ms_lr, wavelengths[selected], list(msi_band_names))
+            else:
+                cfit = cnmf_fusion.fit_cnmf(hsi_sel, ms_lr, list(msi_band_names))
         hsi_dev = xp.asarray(hsi_sel)
         ms_lr_dev = None if ms_lr is None else xp.asarray(ms_lr)
         blocks = interpolated_blocks()
         block_count = (height + rows_per_block - 1) // rows_per_block
         backend_name = be.name
+        # CNMF's summary is taken after its endmembers are refined (first pass below).
         sharpening_info = fit.summary() if fit is not None else {"method": "bilinear"}
         sharpening_info["backend"] = f"{be.name} ({be.device})"
 
     method = methods[sharpening]
+    # Share of the progress bar taken by the CNMF first pass (10 m abundances).
+    first_pass = 0.45 if cfit is not None else 0.0
     if progress:
         progress(0.0, "fusion", f"Fusion {method} · bloc 0/{block_count}")
     # Performance (measured on Khouribga, 258 bands × 2267 × 2389): a PIXEL-interleaved DEFLATE
@@ -308,6 +333,43 @@ def fuse_to_cog(
                             GDAL_NUM_THREADS=str(FUSION_THREADS))
     with gdal_env, TemporaryDirectory(prefix=".fusion-", dir=out_path.parent) as temporary:
         temporary_path = Path(temporary) / "fusion.tif"
+        if cfit is not None:
+            # Pass 1: 10 m abundances of every block (kept on disk: m x rows x cols float32) and
+            # their mean per 60 m pixel, from which the EMIT endmember spectra are refitted.
+            # interpolated_blocks() reads cnmf_ready and the stores when the write loop starts.
+            m = cfit.endmembers.shape[1]
+            abundance_store = np.lib.format.open_memmap(
+                Path(temporary) / "abundances.npy", mode="w+", dtype="float32",
+                shape=(m, height, width))
+            usable_store = np.zeros((height, width), dtype=bool)
+            prepared = cnmf_fusion.prepare_blocks(cfit, xp)
+            abundance_lr_dev = xp.asarray(cfit.abundance_lr)
+            sums = np.zeros(cfit.abundance_lr.shape, dtype="float64")
+            counts = np.zeros(cfit.abundance_lr.shape[1:], dtype="float64")
+            for block_index, row_start in enumerate(range(0, height, rows_per_block), 1):
+                rows = min(rows_per_block, height - row_start)
+                source_row, source_col = registered_coordinates(msi_affine, rows, width, row_start)
+                coordinates = xp.asarray(np.stack([source_row, source_col]))
+                init = xp.stack([sample(abundance_lr_dev[k], coordinates) for k in range(m)])
+                abundances, usable = cnmf_fusion.block_abundances(
+                    prepared, xp.asarray(msi[:, row_start:row_start + rows]), init,
+                    threads=FUSION_THREADS)
+                abundances, usable = be.to_host(abundances), be.to_host(usable)
+                abundance_store[:, row_start:row_start + rows] = abundances
+                usable_store[row_start:row_start + rows] = usable
+                cnmf_fusion.aggregate_to_lr(sums, counts, abundances, source_row, source_col,
+                                            usable)
+                if progress:
+                    progress(first_pass * block_index / block_count, "fusion",
+                             f"CNMF : abondances à 10 m, bloc {block_index}/{block_count}")
+            covered = counts[counts > 0]
+            # A 60 m pixel counts when at least half of its 10 m pixels were unmixed.
+            min_count = max(1, int(0.5 * np.median(covered))) if covered.size else 1
+            cfit = cnmf_fusion.refine_endmembers(
+                cfit, hsi_sel, cnmf_fusion.mean_from_sums(sums, counts, min_count))
+            cnmf_ready = cnmf_fusion.prepare_blocks(cfit, xp)
+            sharpening_info = cfit.summary()
+            sharpening_info["backend"] = f"{be.name} ({be.device})"
         with rasterio.open(
             temporary_path, "w", driver="GTiff", width=width, height=height,
             count=count, dtype="int16", crs=msi_crs, transform=msi_affine, nodata=nodata,
@@ -318,8 +380,11 @@ def fuse_to_cog(
                 dst.write(block, window=Window(0, row_start, width, block.shape[1]))
                 if progress:
                     # Reserve the last fraction for overviews, COG conversion and sidecar.
-                    progress(0.8 * block_index / block_count, "fusion",
-                             f"Fusion {method} · bloc {block_index}/{block_count}")
+                    progress(first_pass + (0.8 - first_pass) * block_index / block_count,
+                             "fusion", f"Fusion {method} · bloc {block_index}/{block_count}")
+            # Close the memory-mapped abundances before the temporary folder is removed
+            # (Windows refuses to delete a file that is still mapped).
+            blocks = abundance_store = None
             for band in bands:
                 dst.set_band_description(band["index"], band["name"])
             dst.scales = [1.0 / scale] * count

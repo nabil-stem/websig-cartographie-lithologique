@@ -68,7 +68,7 @@ export interface CoregistrationParams {
   fc: number;
   window_px: number;
   export_cog: boolean;
-  sharpening: "hybrid" | "bilinear" | "mhfu";
+  sharpening: "hybrid" | "cnmf" | "bilinear" | "mhfu";
   hsi_bin: 1 | 2;
 }
 
@@ -78,6 +78,9 @@ export interface SharpeningInfo {
   vnir_bands?: number;
   swir_bands?: number;
   vnir_fit_rmse?: number | null;
+  /** CNMF only: number of endmember spectra and reconstruction error at 60 m (reflectance). */
+  endmembers?: number;
+  hsi_fit_rmse?: number;
 }
 
 export interface JobFile {
@@ -111,7 +114,7 @@ export interface RegistrationReport {
   absolute_accuracy?: { indicative_m: number | null; s2_geolocation_ce95_m?: number; note: string; reference?: string };
 }
 
-/** Module 5 — EMIT-only cube ("hyperspectral direct") and spectral unmixing. */
+/** EMIT-only cube ("hyperspectral direct") and spectral unmixing. */
 export interface HsiDirectParams { hsi_bin: 1 | 2; resolution_m?: number | null }
 
 export interface HsiDirectReport {
@@ -163,7 +166,8 @@ export interface UnmixingReport {
   library: string;
   library_size: number;
   mineral_context?: "all" | "sedimentary";
-  files: { abundances: string; rmse: string; endmembers: string };
+  /** endmembers_csv: absent from reports written before the CSV export existed. */
+  files: { abundances: string; rmse: string; endmembers: string; endmembers_csv?: string };
   limitations: string[];
 }
 
@@ -310,7 +314,7 @@ export type SegmentationGeoJson = import("geojson").FeatureCollection<
   { class: string; code: number; color: string; area_ha: number; mean_sam_deg: number | null }
 >;
 
-// M4 calls share the existing request/error handling and JSON helper.
+// Annotation calls share the existing request/error handling and JSON helper.
 export const annotationApi = {
   presets: () => request<SegmentationPresets>("/api/processing/segmentation/presets"),
   importSeeds: (file: File, crs: string, defaultClass: string) => {
@@ -392,7 +396,7 @@ export interface ReportSummary {
 }
 
 // ---------------------------------------------------------------------------------------------
-// PFE 1 — « Données » tab (T-010): site catalogue, EMIT × Sentinel-2 search, acquisition, library.
+// « Données » tab: site catalogue, EMIT × Sentinel-2 search, acquisition, library.
 // Base `/api/data`. Shares `request`, `json` and `JobAccepted` above; acquisition jobs are polled
 // with the existing `api.job` / `useJob` and cancelled with `api.cancelJob`.
 

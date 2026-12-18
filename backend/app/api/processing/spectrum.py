@@ -1,4 +1,4 @@
-"""PFE 2 — Module 4 spectral inspector: one pixel's full spectrum from a fused COG."""
+"""Spectral inspector: one pixel's full spectrum from a fused COG."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from rasterio.windows import Window
 from app.services import jobs
 from app.worker.tasks.m3_tasks import COG_NAME
 
-router = APIRouter(prefix="/api/processing", tags=["processing · M4 annotation"])
+router = APIRouter(prefix="/api/processing", tags=["processing · annotation"])
 
 
 def _cube_paths(job_id: str):

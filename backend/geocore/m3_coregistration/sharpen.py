@@ -1,4 +1,4 @@
-"""Hybrid HSI–MSI detail injection for the M3 fusion (SFIM family, Liu 2000).
+"""Hybrid HSI–MSI detail injection for the fusion (SFIM family, Liu 2000).
 
 Bilinear upsampling of EMIT (60 m) to the Sentinel-2 grid (10 m) creates no spatial detail. The
 hybrid sharpening multiplies each upsampled HSI band by a *spatial modulation factor* measured on

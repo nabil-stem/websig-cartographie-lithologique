@@ -22,7 +22,7 @@ export function SpectralChart({ series, height = 300, xRange = [380, 2500], show
   height?: number;
   /** Wavelength axis range (nm); e.g. [1990, 2460] for a SWIR-only analysis. */
   xRange?: [number, number];
-  /** Off when the caller already shows a colour key (e.g. the M5 endmember table). */
+  /** Off when the caller already shows a colour key (e.g. the endmember table). */
   showLegend?: boolean;
   /** Plotly keeps the user's zoom while this is unchanged; change it to reset the axes. */
   uiRevision?: string;
@@ -81,10 +81,22 @@ export function SpectralChart({ series, height = 300, xRange = [380, 2500], show
     );
   }, [series, height, xRange, showLegend, uiRevision]);
 
+  // `responsive` only follows the window: also follow the side panel when its handle is dragged.
   useEffect(() => {
     const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (el.isConnected && el.querySelector(".main-svg")) void Plotly.Plots.resize(el);
+      });
+    });
+    observer.observe(el);
     return () => {
-      if (el) Plotly.purge(el);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      Plotly.purge(el);
     };
   }, []);
 

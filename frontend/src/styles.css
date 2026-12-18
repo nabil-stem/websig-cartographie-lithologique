@@ -19,7 +19,8 @@ body { background: var(--bg); color: var(--fg); }
 
 .app {
   display: grid;
-  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  /* --sidebar-w is set by the draggable handle (SidebarResizer); 420 px until the user moves it. */
+  grid-template-columns: var(--sidebar-w, 420px) auto minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
   height: 100dvh;
@@ -37,6 +38,23 @@ body { background: var(--bg); color: var(--fg); }
 .topbar h1 { font-size: 16px; margin: 0; font-weight: 600; }
 .sidebar { min-height: 0; min-width: 0; overscroll-behavior: contain; overflow-y: auto; border-right: 1px solid var(--border); background: var(--panel); }
 .mapwrap { position: relative; min-height: 0; min-width: 0; overflow: hidden; }
+
+/* Handle between the side panel and the map: drag, ← / →, double-click for « large ». */
+.sidebar-resizer {
+  position: relative; width: 8px; margin: 0 -3px; z-index: 5; cursor: col-resize;
+  touch-action: none; user-select: none; background: transparent;
+}
+.sidebar-resizer > span {
+  position: absolute; top: 50%; left: 50%; width: 4px; height: 44px; transform: translate(-50%, -50%);
+  border-radius: 2px; background: var(--border); transition: background .15s;
+}
+.sidebar-resizer:hover > span, .sidebar-resizer--active > span, .sidebar-resizer:focus-visible > span {
+  background: var(--accent);
+}
+.sidebar-resizer:hover, .sidebar-resizer--active { background: rgba(224, 167, 58, .18); }
+.sidebar-resizer:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+body.is-resizing { cursor: col-resize; user-select: none; }
+body.is-resizing .mapwrap { pointer-events: none; }
 /* Specificity 0,2,0 on purpose: MapLibre's own `.maplibregl-map { position: relative }` can be injected
    AFTER this sheet (lazy chunks) and would otherwise collapse the map to 0 px (caught by E2E, T-008). */
 .mapwrap .map, .map.maplibregl-map { position: absolute; inset: 0; }
@@ -85,6 +103,7 @@ body { background: var(--bg); color: var(--fg); }
   .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); }
   .topbar { flex-wrap: wrap; gap: 6px; }
   .topbar h1 span { display: none; }
+  .sidebar-resizer { display: none; }
   .mapwrap { grid-row: 2; }
   .sidebar { grid-row: 3; border-right: 0; }
 }
@@ -112,7 +131,7 @@ details > summary { cursor: pointer; }
 .files a { color: var(--accent); }
 .selftest { padding-top: 0; }
 
-/* M4 annotation: shared panel, field, btn, kv and theme variables above. */
+/* Annotation: shared panel, field, btn, kv and theme variables above. */
 .annotation { min-width: 0; }
 .annotation-stack { display: grid; gap: 10px; min-width: 0; }
 .annotation-actions, .annotation-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -162,7 +181,7 @@ ul.annotation-warning { padding-left: 28px; }
   .annotation .btn { max-width: 100%; }
 }
 
-/* M3 before/after comparator: native modal keeps focus inside the overlay. */
+/* Before/after comparator: native modal keeps focus inside the overlay. */
 .comparator {
   position: fixed; inset: 0; z-index: 1000; margin: 0; padding: 0; border: 0;
   width: 100vw; height: 100dvh; max-width: none; max-height: none;
@@ -224,7 +243,7 @@ ul.annotation-warning { padding-left: 28px; }
   .comparator__opacity input { flex: 1; min-width: 100px; width: auto; }
 }
 
-/* PFE 1 « Données » tab (T-010): shared panel, field, btn, kv, toast and theme variables above. */
+/* « Données » tab: shared panel, field, btn, kv, toast and theme variables above. */
 .data-panel { min-width: 0; }
 .data-section {
   display: grid; gap: 8px; min-width: 0; margin: 0; padding: 10px 0 0;
@@ -353,3 +372,14 @@ kbd {
 .activity-panel h4 { margin-bottom: 6px; }
 .activity-panel time { color: var(--muted); font-size: 12px; font-weight: normal; }
 .topbar__actions { min-width: 0; flex-wrap: wrap; }
+
+/* Choix de la méthode de passage à 10 m (SharpeningChoice) */
+.sharpening-choice { margin: 10px 0; }
+.sharpening-option { align-items: flex-start; line-height: 1.35; }
+.sharpening-option input { margin-top: 3px; }
+.sharpening-table th[scope="row"] { text-align: left; font-weight: normal; cursor: help; }
+
+/* Comparaison des propagations (Random Walker, SVM, croissance de région) */
+.method-compare .annotation-table td { white-space: nowrap; }
+.method-compare .annotation-table td.method-compare__wrap { white-space: normal; min-width: 120px; }
+.method-compare__shown { color: var(--accent); font-weight: 400; }

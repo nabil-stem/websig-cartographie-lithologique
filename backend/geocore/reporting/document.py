@@ -325,7 +325,7 @@ def build_html(ctx: ReportContext) -> str:
         + f"<p class='small'>{esc(ctx.software)}</p></section>")
 
     figs = sorted(ctx.figures.values(), key=lambda f: f.number)
-    toc = "".join(f"<li><a href='#s{i}'>{i}. {esc(t)}</a></li>" for i, t in enumerate(
+    toc = "".join(f"<li><a href='#s{i}'>{esc(t)}</a></li>" for i, t in enumerate(
         ["Synthèse", "Interprétation du géologue", "Données et chaîne de traitement",
          "Recalage géométrique", "Carte lithologique", "Signatures spectrales",
          "Validation de terrain", "Contrôles qualité", "Limites et statut",
@@ -343,7 +343,7 @@ def build_html(ctx: ReportContext) -> str:
 <title>{esc(ctx.title)}</title><style>{CSS}</style></head><body>
 <header><h1>{esc(ctx.title)}</h1>
 <p class="subtitle">Cartographie lithologique semi-automatique · EMIT (hyperspectral) recalé sur
-Sentinel-2 · WebSIG Modules 3 et 4</p>
+Sentinel-2 · WebSIG Lithologie</p>
 <table class="meta">{head}</table>
 <div class="status"><strong>Statut : document de travail.</strong> Les polygones sont
 « compatibles » avec les graines placées par le géologue ; ils ne constituent pas une carte

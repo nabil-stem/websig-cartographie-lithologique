@@ -9,8 +9,10 @@ import {
   type SceneSummary,
 } from "../../api/client";
 
+import { matchingMsi, sceneCouples, sceneLabel } from "../data/SceneLibrary";
 import { JobProgress } from "./JobProgress";
 import { RegistrationReportView } from "./RegistrationReportView";
+import { SharpeningChoice } from "./SharpeningChoice";
 import { useJob } from "./useJob";
 import { isPrimary, useKeydown } from "../../shortcuts";
 
@@ -21,6 +23,10 @@ const DEFAULTS: CoregistrationParams = {
 };
 const BINNED_BANDS_LABEL = __DEV_INFO__ ? "Moyenne de 2 bandes voisines (≈ 15 nm, cube 2× plus léger)"
   : "Moyenne de 2 bandes (≈ 15 nm)";
+
+/** The place comes first: two scenes of one day differ only by their area. */
+const optionLabel = (s: SceneSummary) =>
+  [sceneLabel(s.scene_id), s.sensor, s.acquired_at.slice(0, 16).replace("T", " ")].filter(Boolean).join(" · ");
 
 function notify(title: string, body: string) {
   if ("Notification" in window && Notification.permission === "granted") {
@@ -63,14 +69,18 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
       .then((list) => {
         if (!current) return;
         setScenes(list);
-        const selectScene = (selected: string, kind: SceneSummary["kind"]) =>
-          list.some((s) => s.scene_id === selected) ? selected : list.find((s) => s.kind === kind)?.scene_id ?? "";
-        setHsiId((currentId) => selectScene(currentId, "hsi"));
-        setMsiId((currentId) => selectScene(currentId, "msi"));
+        // Propose two images of the same place and date, never the first of each list.
+        const known = (id: string) => list.some((s) => s.scene_id === id);
+        const paired = new Set(sceneCouples(list).map((c) => c.hsi.scene_id));
+        const allHsi = list.filter((s) => s.kind === "hsi");
+        const hsi = known(hsiId) ? hsiId
+          : (allHsi.find((s) => paired.has(s.scene_id)) ?? allHsi[0])?.scene_id ?? "";
+        setHsiId((currentId) => known(currentId) ? currentId : hsi);
+        setMsiId((currentId) => known(currentId) ? currentId : matchingMsi(list, hsi, ""));
       })
       .catch((e: Error) => current && setSubmitError(e.message));
     return () => { current = false; };
-  }, [active]);
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!jobId || status?.job_id !== jobId) return;
@@ -154,18 +164,21 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
       {__DEV_INFO__ && <p className="muted small">
         {mode === "hsi"
           ? "Le géologue travaille directement sur l'image hyperspectrale : ni Sentinel-2, ni recalage, ni fusion. "
-            + "Le cube EMIT est projeté en UTM à sa résolution native et sert à l'annotation (M4) et au démélange (M5)."
+            + "Le cube EMIT est projeté en UTM à sa résolution native et sert à l'annotation et au démélange."
           : "Corrélation de phase pondérée (Hann + passe-bas gaussien) sur fenêtres glissantes, modèle "
             + "parcimonieux et export du cube fusionné en COG."}
       </p>}
 
       <label className="field">
         Image hyperspectrale
-        <select value={hsiId} onChange={(e) => setHsiId(e.target.value)}>
+        <select value={hsiId} onChange={(e) => {
+          setHsiId(e.target.value);
+          setMsiId((currentId) => matchingMsi(scenes, e.target.value, currentId));
+        }}>
           {hsi.length === 0 && <option value="">— aucune scène —</option>}
           {hsi.map((s) => (
             <option key={s.scene_id} value={s.scene_id}>
-              {s.sensor} · {s.acquired_at.slice(0, 16).replace("T", " ")} · {s.bands.length} bandes
+              {optionLabel(s)} · {s.bands.length} bandes
             </option>
           ))}
         </select>
@@ -187,11 +200,16 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
           {msi.length === 0 && <option value="">— aucune scène —</option>}
           {msi.map((s) => (
             <option key={s.scene_id} value={s.scene_id}>
-              {s.sensor} · {s.acquired_at.slice(0, 16).replace("T", " ")}
+              {optionLabel(s)}
             </option>
           ))}
         </select>
       </label>
+      )}
+
+      {mode === "fusion" && (
+        <SharpeningChoice value={params.sharpening} disabled={running || !params.export_cog}
+          onChange={(sharpening) => setParams({ ...params, sharpening })} />
       )}
 
       <details hidden={mode === "hsi"}>
@@ -221,18 +239,6 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
             <input type="checkbox" checked={params.export_cog}
               onChange={(e) => setParams({ ...params, export_cog: e.target.checked })} />
             {__DEV_INFO__ ? "Produire le tenseur fusionné (COG 10 m)" : "Exporter le cube à 10 m (COG)"}
-          </label>
-          <label className="field">
-            Passage de l'EMIT à 10 m
-            <select value={params.sharpening} disabled={!params.export_cog}
-              onChange={(e) => setParams({ ...params, sharpening: e.target.value as CoregistrationParams["sharpening"] })}>
-              <option value="hybrid">{__DEV_INFO__ ? "Hybride : détail Sentinel-2, creux SWIR conservés" : "Hybride (creux SWIR conservés)"}</option>
-              <option value="bilinear">{__DEV_INFO__ ? "Bilinéaire : interpolation seule" : "Bilinéaire"}</option>
-              <option value="mhfu">MHFU-former (apprentissage profond)</option>
-            </select>
-            {params.export_cog && params.sharpening === "mhfu" && (
-              <span className="muted small">Bandes natives EMIT et 10 bandes Sentinel-2 requises.</span>
-            )}
           </label>
           <label className="field">
             Bandes EMIT

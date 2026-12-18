@@ -1,4 +1,4 @@
-"""PFE 2 — generic job endpoints shared by M3 and M4 tasks."""
+"""Generic job endpoints shared by every processing task."""
 
 from __future__ import annotations
 

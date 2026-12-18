@@ -1,6 +1,6 @@
 import { test, expect, saveFigure } from "./fixtures/test";
 
-// M5 against the real API and a prepared EMIT scene: EMIT-only cube (no Sentinel-2, recalage or
+// Unmixing against the real API and a prepared EMIT scene: EMIT-only cube (no Sentinel-2, recalage or
 // fusion), then spectral unmixing with its abundance maps. Skipped when no EMIT scene is prepared.
 test("EMIT seul puis démélange : cube hyperspectral, spectres purs, cartes d'abondance", async ({ page }, testInfo) => {
   test.setTimeout(240_000);
@@ -32,5 +32,5 @@ test("EMIT seul puis démélange : cube hyperspectral, spectres purs, cartes d'a
   await page.getByRole("radio", { name: /EM1 \/ EM2 \/ EM3/ }).check();
   await tiles;
   await page.waitForTimeout(1500);
-  await saveFigure(page, testInfo, "m5-demelange-youssoufia.png");
+  await saveFigure(page, testInfo, "demelange-emit-seul.png");
 });

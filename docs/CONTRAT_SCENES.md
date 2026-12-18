@@ -1,9 +1,9 @@
-# Interface PFE 1 → PFE 2 (contrat d'échange des scènes préparées)
+# Contrat des scènes préparées (acquisition → traitement)
 
-**Pour l'étudiant du PFE 1.** Le PFE 2 (recalage, segmentation) consomme ce que produit le Module 2.
-Ce document fixe ce qu'il attend. Le respecter rend l'intégration automatique.
+Le recalage et la segmentation utilisent les scènes produites par l'acquisition.
+Ce document fixe ce qu'ils attendent. Le respecter rend l'intégration automatique.
 
-## 1. Ce que le PFE 1 dépose, pour chaque scène préparée
+## 1. Ce que l'acquisition dépose, pour chaque scène préparée
 
 ```
 data/interim/<scene_id>/
@@ -22,17 +22,16 @@ data/interim/<scene_id>/
 | Point | Hyperspectral (EMIT / PRISMA / EnMAP) | Sentinel-2 L2A |
 |---|---|---|
 | `kind` | `hsi` | `msi` |
-| Géométrie | **grille native, sans rééchantillonnage** (le PFE 2 fait une seule interpolation) | grille 10 m UTM ; bandes 20 m répliquées 2×2 au plus proche |
+| Géométrie | **grille native, sans rééchantillonnage** (le recalage fait une seule interpolation) | grille 10 m UTM ; bandes 20 m répliquées 2×2 au plus proche |
 | Bandes | toutes, avec `wavelength_nm`, `fwhm_nm`, `good` (bandes vapeur d'eau `good=false`) | `B02 B03 B04 B08 B05 B06 B07 B8A B11 B12`, ρ = (DN + BOA_ADD_OFFSET) / 10000 |
 | Découpage | emprise du ROI + marge ≈ 0,01° | même ROI, bornes calées sur 10 m |
 | Qualité | `cloud_probability` dans `quality.tif` | SCL dans `quality.tif` |
 
 ## 3. Routes
 
-- PFE 1 expose **`GET /api/data/scenes`** → liste de manifestes (réponse = `SceneProduct[]`).
-  Le PFE 2 en fournit un bouchon (`backend/app/api/data/scenes.py`) qui lit `data/interim/*/manifest.json`.
-  Le PFE 1 le remplace librement **sans changer la forme de la réponse**.
-- Le PFE 2 n'appelle **aucune autre** route `/api/data/*`.
+- **`GET /api/data/scenes`** (`backend/app/api/data/scenes.py`) renvoie la liste des manifestes lus dans
+  `data/interim/*/manifest.json` (réponse = `SceneProduct[]`).
+- Le traitement n'appelle **aucune autre** route `/api/data/*`.
 
 ## 4. Vérifier sa production avant de l'intégrer
 

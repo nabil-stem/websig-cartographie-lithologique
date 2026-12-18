@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Popup, type GeoJSONSource, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
 import {
-  ApiError, annotationApi, type ValidationDesign, type ValidationPlan, type ValidationResult,
+  api, ApiError, annotationApi, type ValidationDesign, type ValidationPlan, type ValidationResult,
 } from "../../api/client";
 import { formatNumber as n } from "./annotationUtils";
 
@@ -52,7 +52,9 @@ export function FieldValidation({ segmentationJobId, onPlan }: {
   useEffect(() => {
     let stale = false;
     setPlan(null); setResult(null); setError(null); onPlan(null);
-    annotationApi.validation(segmentationJobId)
+    // Ask for the saved result only if there is one: no 404 in the console for a new segmentation.
+    api.jobFiles(segmentationJobId)
+      .then((files) => files.some((f) => f.name === "validation_terrain.json") ? annotationApi.validation(segmentationJobId) : null)
       .then((saved) => { if (!stale) setResult(saved); })
       .catch((e) => { if (!stale && !(e instanceof ApiError && e.status === 404)) setError(String(e)); });
     return () => { stale = true; };

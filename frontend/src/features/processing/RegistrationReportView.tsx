@@ -11,6 +11,10 @@ function sharpeningLabel(info: SharpeningInfo): string {
       return __DEV_INFO__
         ? `Hybride — ${info.vnir_bands ?? 0} bandes VNIR affinées par régression, ${info.swir_bands ?? 0} bandes SWIR par région (creux conservés)`
         : "Hybride (creux SWIR conservés)";
+    case "cnmf":
+      return __DEV_INFO__
+        ? `CNMF — ${info.endmembers ?? "?"} spectres purs EMIT, proportions à 10 m d'après Sentinel-2 (écart à 60 m : ${info.hsi_fit_rmse?.toFixed(4) ?? "?"})`
+        : `CNMF (${info.endmembers ?? "?"} spectres purs)`;
     case "mhfu":
       return "MHFU-former (apprentissage profond)";
     case "bilinear":

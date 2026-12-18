@@ -12,6 +12,7 @@ import { SeedTable } from "./SeedTable";
 import { DEFAULT_PARAMS, SegmentationForm } from "./SegmentationForm";
 import { useSegmentationLayer } from "./SegmentationLayer";
 import { SegmentationResult } from "./SegmentationResult";
+import { MethodComparison } from "./MethodComparison";
 import { useValidationPlanLayer } from "./FieldValidation";
 import { useSeeds } from "./useSeeds";
 import { digitOf, isPrimary, useKeydown } from "../../shortcuts";
@@ -71,6 +72,9 @@ export function AnnotationPanel({ map, lastClick, cubeJobId, active }: {
   const [geojson, setGeojson] = useState<SegmentationGeoJson | null>(null);
   const [opacity, setOpacity] = useState(0.45);
   const [validationPlan, setValidationPlan] = useState<ValidationPlan | null>(null);
+  // Every finished propagation, kept to compare methods (e.g. Random Walker vs SVM) on the same cube.
+  const [runs, setRuns] = useState<SegmentationReport[]>([]);
+  const [loadingRun, setLoadingRun] = useState<string | null>(null);
   const counts = useMemo(() => {
     const result = new Map<string, number>();
     for (const seed of seeds) result.set(seed.class_name, (result.get(seed.class_name) ?? 0) + 1);
@@ -120,11 +124,27 @@ export function AnnotationPanel({ map, lastClick, cubeJobId, active }: {
       if (!alive) return;
       setReport(nextReport);
       setGeojson(nextGeojson);
+      setRuns((current) => current.some((r) => r.job_id === nextReport.job_id) ? current : [...current, nextReport].slice(-6));
     }).catch((e: unknown) => {
       if (alive) setResultError(annotationError(e, "Le traitement est terminé, mais le résultat est indisponible. Réessayez son chargement."));
     });
     return () => { alive = false; };
   }, [completed, jobId, resultAttempt]);
+
+  /** Puts an earlier propagation back on the map (polygons + its result panel). */
+  const showRun = async (id: string) => {
+    setLoadingRun(id);
+    setResultError(null);
+    try {
+      const [nextReport, nextGeojson] = await Promise.all([annotationApi.report(id), annotationApi.geojson(id)]);
+      setValidationPlan(null);
+      setReport(nextReport);
+      setGeojson(nextGeojson);
+    } catch (e) {
+      setResultError(annotationError(e, "Ce résultat n'est plus disponible sur le serveur."));
+    } finally { setLoadingRun(null); }
+  };
+  const cubeRuns = useMemo(() => runs.filter((r) => r.cube_job_id === cubeJobId), [runs, cubeJobId]);
 
   const start = async () => {
     if (!cubeJobId || !seeds.length || running || submittingRef.current) return;
@@ -234,6 +254,8 @@ export function AnnotationPanel({ map, lastClick, cubeJobId, active }: {
       {resultError && <div role="alert" className="annotation-warning"><p>{resultError}</p>
         <button type="button" className="btn btn--ghost" onClick={() => setResultAttempt((v) => v + 1)}>Recharger le résultat</button>
       </div>}
+      <MethodComparison runs={cubeRuns} shownId={matchingReport?.job_id ?? null} loadingId={loadingRun}
+        onShow={(id) => void showRun(id)} />
       {matchingReport && <SegmentationResult report={matchingReport} opacity={opacity} onOpacity={setOpacity} onValidationPlan={setValidationPlan} />}
     </section>
   );

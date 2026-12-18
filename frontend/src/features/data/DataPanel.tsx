@@ -1,4 +1,4 @@
-// PFE 1 « Données » tab (T-010): zone → search → recommended EMIT × S2 pairs → acquisition job → scene library.
+// « Données » tab: zone → search → recommended EMIT × S2 pairs → acquisition job → scene library.
 import type { Map as MlMap } from "maplibre-gl";
 import type { Polygon } from "geojson";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

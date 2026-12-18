@@ -1,4 +1,4 @@
-"""Threshold sweep of the M4 pipeline against ground truth (same code path as production)."""
+"""Threshold sweep of the segmentation against ground truth (same code path as production)."""
 
 from __future__ import annotations
 

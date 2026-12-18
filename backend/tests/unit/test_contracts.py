@@ -1,4 +1,4 @@
-"""The published PFE 1 ↔ PFE 2 contract must match the code, and real manifests must validate."""
+"""The published scene contract must match the code, and real manifests must validate."""
 
 import json
 import sys

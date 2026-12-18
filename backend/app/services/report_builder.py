@@ -152,7 +152,7 @@ def _workflow(seg: dict, reg: dict | None) -> list:
     if reg:
         hsi, msi = reg["inputs"]["hsi"], reg["inputs"]["msi"]
         s, fus = reg["shift_at_center"], reg.get("fusion") or {}
-        rows.append(("Module 3 — recalage", [
+        rows.append(("Recalage", [
             F.Stage("EMIT L3 réflectance", f"{hsi['acquired_at'][:10]} · 60 m · VNIR-SWIR", "data"),
             F.Stage("Sentinel-2 L2A", f"{msi['acquired_at'][:10]} · 10 m · référence", "data"),
             F.Stage("Corrélation de phase", f"fenêtres {reg['windows']['reliable']}/"
@@ -164,7 +164,7 @@ def _workflow(seg: dict, reg: dict | None) -> list:
         ]))
     used = sum(c["seeds_used"] for c in classes)
     method = "Random Walker" if p["method"] == "random_walker" else "Croissance de région"
-    rows.append(("Module 4 — segmentation", [
+    rows.append(("Segmentation", [
         F.Stage("Graines du géologue", f"{used} graines · {len(classes)} classes", "data"),
         F.Stage("Exclusion végétation", f"NDVI > {F.fr(p['ndvi_max'], 2)}" if p["ndvi_exclusion"]
                 else "désactivée", "filter"),

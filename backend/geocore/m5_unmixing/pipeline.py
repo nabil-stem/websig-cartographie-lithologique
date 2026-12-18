@@ -39,6 +39,9 @@ RANGES_NM = {"full": (420.0, 2450.0), "swir": (2000.0, 2450.0)}
 ABUNDANCE_NAME = "abundances.tif"
 RMSE_NAME = "rmse.tif"
 ENDMEMBERS_NAME = "endmembers.json"
+# Endmember spectra as a table (one row per wavelength, one column per endmember): opens in a
+# spreadsheet, unlike the JSON report.
+ENDMEMBERS_CSV_NAME = "endmembers.csv"
 
 
 @dataclass
@@ -80,6 +83,18 @@ def _level(cog: Path, max_pixels: int) -> tuple[int, int | None]:
         if pixels / factor ** 2 <= max_pixels:
             return factor, level
     return factors[-1], len(factors) - 1
+
+
+def _write_endmembers_csv(path: Path, wavelengths_nm: np.ndarray, members: list[dict]) -> None:
+    """Endmember spectra (reflectance) per wavelength; header = endmember titles (UTF-8 with BOM,
+    so that a spreadsheet opens the accents correctly)."""
+    import csv
+
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["longueur_onde_nm", *(m["title"] for m in members)])
+        for i, wavelength in enumerate(wavelengths_nm):
+            writer.writerow([f"{float(wavelength):.2f}", *(m["spectrum"][i] for m in members)])
 
 
 def unmix_cube(cog: Path, meta: dict, out_dir: Path, *, n_endmembers: int | None = None,
@@ -215,7 +230,8 @@ def unmix_cube(cog: Path, meta: dict, out_dir: Path, *, n_endmembers: int | None
                  else None},
         "library": library.source, "library_size": len(library),
         "mineral_context": mineral_context,
-        "files": {"abundances": ABUNDANCE_NAME, "rmse": RMSE_NAME, "endmembers": ENDMEMBERS_NAME},
+        "files": {"abundances": ABUNDANCE_NAME, "rmse": RMSE_NAME, "endmembers": ENDMEMBERS_NAME,
+                  "endmembers_csv": ENDMEMBERS_CSV_NAME},
         "limitations": [
             "Les minéraux proposés sont des candidats (angle spectral), pas des identifications : "
             "à confirmer par un géologue et sur le terrain.",
@@ -227,6 +243,7 @@ def unmix_cube(cog: Path, meta: dict, out_dir: Path, *, n_endmembers: int | None
             "il est plafonné.",
         ],
     }
+    _write_endmembers_csv(out_dir / ENDMEMBERS_CSV_NAME, wl, members)
     endmembers_path = out_dir / ENDMEMBERS_NAME
     endmembers_path.write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
     progress(1.0, "terminé", f"{p} matériaux, abondances {cols} × {rows}")

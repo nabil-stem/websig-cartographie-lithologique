@@ -1,6 +1,6 @@
-# Questions à l'encadrant — calibration et validation du PFE 2
+# Questions à l'encadrant — calibration et validation du WebSIG
 
-> **Pourquoi ces questions.** Le moteur de segmentation (Module 4) fonctionne de bout en bout sur les
+> **Pourquoi ces questions.** Le moteur de segmentation fonctionne de bout en bout sur les
 > images réelles de Khouribga (EMIT + Sentinel-2 du 19/08/2022). Ses seuils (angle spectral SAM,
 > creux d'absorption SWIR, NDVI) sont aujourd'hui réglés sur des graines **de démonstration**. Aucune
 > vérité terrain lithologique publique n'existe pour Ouled Abdoun. La seule source identifiée est la
@@ -13,7 +13,7 @@
 
 > Bonjour,
 >
-> Le PFE 2 (recalage EMIT/Sentinel-2 et segmentation semi-automatique) fonctionne de bout en bout sur
+> Le WebSIG (recalage EMIT/Sentinel-2 et segmentation semi-automatique) fonctionne de bout en bout sur
 > la zone de Khouribga (scène du 19/08/2022). Pour calibrer et valider honnêtement la segmentation,
 > j'aurais besoin de votre aide sur trois points :
 >
@@ -73,7 +73,7 @@ sont appliquées et documentées dans
 | C1 | Faut-il traiter **toute l'AOI** Ouled Abdoun (≈ 47 × 39 km) pour la soutenance, ou la zone de développement suffit-elle ? | Les deux sont faisables (voir le rapport de performances). |
 | C2 | Des images **PRISMA ou EnMAP** sont-elles attendues, ou EMIT suffit-il ? | EMIT seul ; le contrat de scène accepte déjà PRISMA et EnMAP. |
 | C3 | **Déploiement** : poste local (Docker) ou serveur OCP/école ? Plusieurs utilisateurs, authentification ? | Docker local, mono-utilisateur, sans authentification. |
-| C4 | **Dépôt commun** avec le PFE 1 : où l'héberger (GitHub de l'école, organisation) ? Qui valide les fusions ? | Dépôt Git local prêt ; contrat d'interface publié (`docs/INTERFACE_PFE1.md`). |
+| C4 | **Dépôt commun** : où l'héberger (GitHub de l'école, organisation) ? Qui valide les fusions ? | Dépôt Git local prêt ; contrat d'interface publié (`docs/CONTRAT_SCENES.md`). |
 | C5 | Le **cahier des charges** accepte-t-il que les graines soient stockées côté navigateur et archivées avec chaque traitement (`job.json`), plutôt qu'en base de données ? | Oui dans l'implémentation actuelle : chaque résultat reste reproductible. |
 
 ---

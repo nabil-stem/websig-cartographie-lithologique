@@ -1,4 +1,4 @@
-"""Application settings, read from environment variables or a `.env` file.
+"""Application settings, read from environment variables, `.env` or `.env.demo` (in that order).
 
 No absolute machine paths in code: everything goes through `Settings`.
 """
@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=REPO_ROOT / ".env", env_prefix="WEBSIG_", extra="ignore"
+        env_file=(REPO_ROOT / ".env.demo", REPO_ROOT / ".env"), env_prefix="WEBSIG_", extra="ignore"
     )
 
     app_name: str = "WebSIG Lithologie — Khouribga"
@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # hide a site). See app/services/sites.py and docs/EXPLOITATION.md.
     sites_file: Path | None = None
     # Optional folder of extra reference spectra (two columns: wavelength nm or µm,
-    # reflectance) merged with the built-in USGS mineral library for M5 identification.
+    # reflectance) merged with the built-in USGS mineral library for endmember identification.
     spectral_library_dir: Path | None = None
     # Production
     job_retention_days: int = 30   # finished jobs older than this are deleted by the beat task

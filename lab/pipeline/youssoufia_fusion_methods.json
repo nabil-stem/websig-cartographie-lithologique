@@ -1,0 +1,116 @@
+{
+ "site": "youssoufia",
+ "hsi_scene_id": "emit_20230816T145151_youssoufia",
+ "msi_scene_id": "s2comp_20230817T113229_youssoufia",
+ "runs": {
+  "bilinear": {
+   "job_id": "f844a6c632c54744a62a74b28a6f8c34",
+   "seconds_total": 75.5,
+   "peak_working_set_mib": 1826,
+   "start_working_set_mib": 209,
+   "fusion": {
+    "file": "fused_cube.tif",
+    "bands_file": "fused_cube_bands.json",
+    "band_count": 135,
+    "msi_band_count": 10,
+    "hsi_band_count": 125,
+    "width": 2461,
+    "height": 1898,
+    "crs": "EPSG:32629",
+    "size_bytes": 611115365,
+    "hsi_bin": 2,
+    "sharpening": {
+     "method": "bilinear",
+     "backend": "cpu (CPU)"
+    },
+    "backend": "cpu"
+   },
+   "rmse_after_m": 16.288646352597873
+  },
+  "hybrid": {
+   "job_id": "7524b9e48a0b40ff90fffa45984ab76b",
+   "seconds_total": 71.8,
+   "peak_working_set_mib": 1913,
+   "start_working_set_mib": 209,
+   "fusion": {
+    "file": "fused_cube.tif",
+    "bands_file": "fused_cube_bands.json",
+    "band_count": 135,
+    "msi_band_count": 10,
+    "hsi_band_count": 125,
+    "width": 2461,
+    "height": 1898,
+    "crs": "EPSG:32629",
+    "size_bytes": 765096932,
+    "hsi_bin": 2,
+    "sharpening": {
+     "method": "hybrid",
+     "vnir_bands": 62,
+     "swir_bands": 63,
+     "unsharpened_bands": 0,
+     "fit_pixels": 143547,
+     "vnir_fit_rmse": 0.01825,
+     "swir_regions": {
+      "B11": [
+       1300.0,
+       1900.0
+      ],
+      "B12": [
+       1900.0,
+       2600.0
+      ]
+     },
+     "factor_limits": [
+      0.25,
+      4.0
+     ],
+     "backend": "cpu (CPU)"
+    },
+    "backend": "cpu"
+   },
+   "rmse_after_m": 16.288646352597873
+  },
+  "cnmf": {
+   "job_id": "3a409f10483a47f7b52a1bf0a31a82b7",
+   "seconds_total": 565.1,
+   "peak_working_set_mib": 2009,
+   "start_working_set_mib": 209,
+   "fusion": {
+    "file": "fused_cube.tif",
+    "bands_file": "fused_cube_bands.json",
+    "band_count": 135,
+    "msi_band_count": 10,
+    "hsi_band_count": 125,
+    "width": 2461,
+    "height": 1898,
+    "crs": "EPSG:32629",
+    "size_bytes": 766895408,
+    "hsi_bin": 2,
+    "sharpening": {
+     "method": "cnmf",
+     "endmembers": 30,
+     "iterations": 200,
+     "block_iterations": 800,
+     "fit_pixels": 143547,
+     "hsi_fit_rmse": 0.00232,
+     "refined_pixels": 141591,
+     "response_rel_error": {
+      "B02": 0.0965,
+      "B03": 0.084,
+      "B04": 0.0747,
+      "B08": 0.0616,
+      "B05": 0.0707,
+      "B06": 0.0676,
+      "B07": 0.0635,
+      "B8A": 0.0586,
+      "B11": 0.0485,
+      "B12": 0.0525
+     },
+     "backend": "cpu (CPU)"
+    },
+    "backend": "cpu"
+   },
+   "rmse_after_m": 16.288646352597873
+  }
+ }
+}

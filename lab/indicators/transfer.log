@@ -1,0 +1,26 @@
+{'train': 'khouribga', 'test': 'youssoufia', 'input': 'brut', 'classifier': 'svm', 'families': 6, 'OA': 0.3743769915842798, 'AA': 0.45712743484378554, 'seconds': 17.3}
+{'train': 'khouribga', 'test': 'youssoufia', 'input': 'brut', 'classifier': 'rf', 'families': 6, 'OA': 0.36424544488928834, 'AA': 0.41274469736837194, 'seconds': 2.4}
+{'train': 'khouribga', 'test': 'youssoufia', 'input': 'brut', 'classifier': 'xgb', 'families': 6, 'OA': 0.36596127134569817, 'AA': 0.4238495258142894, 'seconds': 20.5}
+{'train': 'khouribga', 'test': 'youssoufia', 'input': 'forme', 'classifier': 'svm', 'families': 6, 'OA': 0.3355666312607239, 'AA': 0.4295638275240452, 'seconds': 11.6}
+{'train': 'khouribga', 'test': 'youssoufia', 'input': 'forme', 'classifier': 'rf', 'families': 6, 'OA': 0.35999673175913066, 'AA': 0.4070886658231722, 'seconds': 2.4}
+{'train': 'khouribga', 'test': 'youssoufia', 'input': 'forme', 'classifier': 'xgb', 'families': 6, 'OA': 0.35117248141188007, 'AA': 0.41289002287885407, 'seconds': 21.8}
+{'train': 'khouribga', 'test': 'youssoufia', 'input': 'creux SWIR', 'classifier': 'svm', 'families': 6, 'OA': 0.5286379606176975, 'AA': 0.5353683570146267, 'seconds': 7.9}
+{'train': 'khouribga', 'test': 'youssoufia', 'input': 'creux SWIR', 'classifier': 'rf', 'families': 6, 'OA': 0.6123866328948443, 'AA': 0.5847871016261528, 'seconds': 1.5}
+{'train': 'khouribga', 'test': 'youssoufia', 'input': 'creux SWIR', 'classifier': 'xgb', 'families': 6, 'OA': 0.5820736988316039, 'AA': 0.5651784214710394, 'seconds': 3.7}
+{'train': 'youssoufia', 'test': 'khouribga', 'input': 'brut', 'classifier': 'svm', 'families': 6, 'OA': 0.4739871596192163, 'AA': 0.42713389031717836, 'seconds': 14.1}
+{'train': 'youssoufia', 'test': 'khouribga', 'input': 'brut', 'classifier': 'rf', 'families': 6, 'OA': 0.3979780090030256, 'AA': 0.36049200045294455, 'seconds': 2.3}
+{'train': 'youssoufia', 'test': 'khouribga', 'input': 'brut', 'classifier': 'xgb', 'families': 6, 'OA': 0.4928787543354734, 'AA': 0.44249964005575043, 'seconds': 19.6}
+{'train': 'youssoufia', 'test': 'khouribga', 'input': 'forme', 'classifier': 'svm', 'families': 6, 'OA': 0.46291786584015937, 'AA': 0.41962552573761824, 'seconds': 12.6}
+{'train': 'youssoufia', 'test': 'khouribga', 'input': 'forme', 'classifier': 'rf', 'families': 6, 'OA': 0.4468304922145967, 'AA': 0.4010840443443686, 'seconds': 2.3}
+{'train': 'youssoufia', 'test': 'khouribga', 'input': 'forme', 'classifier': 'xgb', 'families': 6, 'OA': 0.49981551177034905, 'AA': 0.44479921635271386, 'seconds': 17.7}
+{'train': 'youssoufia', 'test': 'khouribga', 'input': 'creux SWIR', 'classifier': 'svm', 'families': 6, 'OA': 0.4768651760017711, 'AA': 0.4339322750712189, 'seconds': 7.3}
+{'train': 'youssoufia', 'test': 'khouribga', 'input': 'creux SWIR', 'classifier': 'rf', 'families': 6, 'OA': 0.5990701793225592, 'AA': 0.5414132845299818, 'seconds': 1.5}
+{'train': 'youssoufia', 'test': 'khouribga', 'input': 'creux SWIR', 'classifier': 'xgb', 'families': 6, 'OA': 0.5992915651981403, 'AA': 0.5395550924590201, 'seconds': 6.6}
+classifier                rf    svm    xgb
+train      input                          
+khouribga  brut        0.413  0.457  0.424
+           creux SWIR  0.585  0.535  0.565
+           forme       0.407  0.430  0.413
+youssoufia brut        0.360  0.427  0.442
+           creux SWIR  0.541  0.434  0.540
+           forme       0.401  0.420  0.445

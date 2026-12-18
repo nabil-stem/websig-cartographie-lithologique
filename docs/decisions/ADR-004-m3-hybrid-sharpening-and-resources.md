@@ -1,6 +1,6 @@
-# ADR-004 — M3 : affinement hybride EMIT → 10 m, moyennage spectral ×2 et budget de ressources
+# ADR-004 — Fusion : affinement hybride EMIT → 10 m, moyennage spectral ×2 et budget de ressources
 
-- **Statut :** accepté · 2026-12-01 · l'effet sur M4 reste **à calibrer** avec la vérité terrain (§5)
+- **Statut :** accepté · 2026-12-01 · l'effet sur la segmentation reste **à calibrer** avec la vérité terrain (§5)
 - **Code :** `backend/geocore/m3_coregistration/sharpen.py`, `fusion.py`, `app/worker/tasks/m3_tasks.py`
 - **Tests :** `tests/unit/test_m3_sharpen.py` (vérité 10 m connue, égalité CPU/GPU), `tests/api/test_coregistration_e2e.py`
 
@@ -15,7 +15,7 @@
 ## 2. Options évaluées (protocole de Wald, tuile réelle 240 × 240 px, 248 bandes)
 EMIT 60 m dégradé à 360 m et S2 10 m dégradé à 60 m (moyenne par blocs, rapport 6), fusion, comparaison
 au vrai EMIT 60 m. En plus des métriques usuelles, on mesure la conservation des profondeurs de bande
-utilisées par M4 (r entre la profondeur de référence et la profondeur fusionnée).
+utilisées par la segmentation (r entre la profondeur de référence et la profondeur fusionnée).
 
 | Méthode | Temps | SAM | PSNR | ERGAS | r Fe³⁺ 900 | r Al-OH 2205 | r CO₃ 2330 |
 |---|---|---|---|---|---|---|---|
@@ -64,7 +64,7 @@ NumPy 2) ; sa méthode SFIM a servi de base.
 
 Le cube hybride se compresse moins bien que le bilinéaire à bandes égales (il contient du détail réel).
 
-## 5. Conséquence sur M4 — à calibrer
+## 5. Conséquence sur la segmentation — à calibrer
 Mêmes graines de démonstration, mêmes paramètres :
 
 | Surface finale (ha) | Bilinéaire 248 b. | Bilinéaire 125 b. | Hybride 125 b. |

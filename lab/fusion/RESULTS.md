@@ -8,7 +8,7 @@
 
 ## 1. En bref
 
-- **10 méthodes** (+ 1 variante de labo) comparées sur **4 jeux publics** (Indian Pines, Salinas,
+- **10 méthodes initiales** (+ 1 variante de labo) comparées sur **4 jeux publics** (Indian Pines, Salinas,
   Pavia University, Cuprite) et sur **la vraie paire EMIT/Sentinel-2 de Khouribga**, avec
   **9 métriques de qualité** + temps et mémoire.
 - **Recommandation : garder la méthode « hybride » de l'application** comme méthode par défaut.
@@ -76,6 +76,8 @@ On teste aussi la fusion à pleine résolution (10 m, sans référence) avec le 
 
 ## 4. Méthodes comparées ([`methods.py`](methods.py))
 
+Ajouts au banc initial : CNMF de l'application (§8.3) et adaptation MHFu-former sur CPU (§8.4).
+
 | Méthode | Principe en une ligne | Source |
 |---|---|---|
 | Bilinéaire | interpolation de l'image 60 m, aucun détail S2 (référence basse) | application |
@@ -89,6 +91,7 @@ On teste aussi la fusion à pleine résolution (10 m, sans référence) avec le 
 | HySure | optimisation convexe dans un sous-espace, 200 itérations | HIF |
 | MAP-SMM | estimation bayésienne, modèle de mélange stochastique | HIF |
 | FUSE | fusion rapide par équation de Sylvester | HIF |
+| MHFu-former-style (CPU, labo) | convolutions, attention croisée spatiale et spectrale, correction de l'image interpolée | [`mhfu_style.py`](mhfu_style.py), adaptation simplifiée de Wang et al. (2025), §8.4 |
 
 Note technique : la VCA de la bibliothèque HIF (utilisée par CNMF, HySure, MAP-SMM) plante avec
 NumPy 2.5 (`float()` sur un tableau 1 × 1). Le fichier vendored n'est pas modifié : l'expression est
@@ -106,7 +109,7 @@ corrigée en mémoire au chargement (`float(x)` → `float(x.item())`, même val
 | Q (UIQI) | indice de Wang-Bovik (corrélation, biais, contraste) sur fenêtres 32 × 32, moyenné sur les bandes | 1 |
 | CC | corrélation de Pearson bande par bande, moyennée | 1 |
 | **sCC** | corrélation des images filtrées passe-haut (laplacien) : **le détail spatial ajouté est-il le bon ?** | 1 |
-| **r profondeur de bande** | corrélation entre la carte de profondeur de bande (continuum retiré, `band_depth` de M4) vraie et fusionnée, pour Fe³⁺ 900 nm et la moyenne des 4 bandes SWIR (2150, 2205, 2250, 2330 nm) : **le géologue verra-t-il les bons minéraux ?** | 1 |
+| **r profondeur de bande** | corrélation entre la carte de profondeur de bande (continuum retiré, `band_depth` de l'application) vraie et fusionnée, pour Fe³⁺ 900 nm et la moyenne des 4 bandes SWIR (2150, 2205, 2250, 2330 nm) : **le géologue verra-t-il les bons minéraux ?** | 1 |
 | QNR (Dλ, Ds) | qualité **sans référence** (Alparone 2008) : conservation des relations entre bandes (Dλ) et avec S2 (Ds) | 1 |
 | Temps, mémoire | durée du seul appel de fusion ; pic de mémoire au-dessus du niveau de départ | petit |
 
@@ -128,6 +131,8 @@ QNR et mémoire, dans [`results/tables.md`](results/tables.md)).
 ### 6.1 Rang moyen sur les 4 jeux publics (1 = meilleur)
 
 Rang calculé dans chaque jeu sur SAM, ERGAS, PSNR, SSIM, Q et sCC, puis moyenné.
+Ces tableaux initiaux précèdent les ajouts des §8.3–8.4 ; les classements à jour sont dans
+[`results/tables.md`](results/tables.md).
 
 | Méthode | SAM | ERGAS | PSNR | SSIM | Q | sCC | **Rang moyen** | Jeux terminés |
 |---|---|---|---|---|---|---|---|---|
@@ -358,6 +363,92 @@ rien perdre sur les profondeurs SWIR, mais elle est un peu moins bonne si la vra
 donc d'abord **estimer la PSF d'EMIT** (par exemple : chercher le σ qui rend Sentinel-2 flouté
 puis moyenné à 60 m le plus corrélé à EMIT), puis choisir.
 
+### 8.3 CNMF dans l'application (option « CNMF », 2 décembre 2026)
+
+À la demande de la cliente (« le géologue doit pouvoir choisir CNMF, plus précis »), CNMF a été
+réécrit pour l'application (`backend/geocore/m3_coregistration/cnmf.py`) : 30 membres purs (VCA),
+apprentissage à 60 m, puis calcul des proportions à 10 m **par blocs** (mémoire bornée, résultat
+identique quelle que soit la taille des blocs, testé) et réajustement des spectres purs sur la
+moyenne 60 m des proportions 10 m. Il est évalué ici sous le nom `cnmf_app`, avec le même code
+(`methods.py::cnmf_app`), sur les mêmes protocoles. Les tableaux du §6.1 ont été calculés avant
+son ajout ; [`results/tables.md`](results/tables.md) l'inclut.
+
+| Protocole | Jeu | SAM (°) CNMF réf. / **app** / hybride | r SWIR CNMF réf. / **app** / hybride |
+|---|---|---|---|
+| réel, box | Khouribga | 0,676 / **0,658** / 0,600 | 0,556 / **0,613** / 0,848 |
+| réel, gauss | Khouribga | 0,668 / **0,660** / 0,647 | 0,622 / **0,669** / 0,826 |
+| gauss | Cuprite | 0,860 / **0,869** / 0,823 | 0,765 / **0,769** / 0,750 |
+| gauss | Pavia | 3,015 / **3,670** / 3,588 | — |
+| box | Salinas | 0,624 / **0,550** / 0,755 | 0,748 / **0,754** / 0,749 |
+| gauss + bruit 30 dB | Cuprite | 1,261 / **1,284** / 1,958 | 0,658 / **0,631** / 0,440 |
+| gauss + bruit 30 dB | Salinas | 1,250 / **1,373** / 2,107 | 0,704 / **0,719** / 0,340 |
+
+Rang moyen du SAM sur les 4 jeux publics (12 méthodes) : flou gaussien — CNMF app 9ᵉ, hybride
+10ᵉ (SFIM 1ᵉʳ) ; flou « box » — **CNMF app 1ᵉʳ**, hybride 2ᵉ ; gaussien + bruit 30 dB — CNMF
+réf. 1ᵉʳ, **CNMF app 3ᵉ**, hybride 4ᵉ. QNR pleine résolution sur Khouribga : 0,895 (hybride
+0,946).
+
+**Lecture.**
+- Le CNMF de l'application vaut la version de référence (SAM à ± 0,05° sauf Pavia gaussien, où
+  le réajustement des spectres purs coûte 0,65°) et garde un peu mieux les creux SWIR sur
+  Khouribga (0,61–0,67 contre 0,56–0,62).
+- **CNMF est la bonne méthode quand l'image est bruitée** : il lisse le bruit (r SWIR 0,63–0,72
+  contre 0,34–0,44 pour l'hybride à 30 dB). Il est aussi très bon quand la Sentinel-2 simulée est
+  parfaitement cohérente avec la vérité (flou « box »).
+- **Sur nos vraies images, l'hybride reste devant** : écart au vrai spectre 0,600° contre 0,658°,
+  et surtout creux SWIR 0,848 contre 0,613. L'hybride reste donc la méthode par défaut ; CNMF est
+  proposé comme option, avec ces chiffres dans l'interface.
+- Coût : 36 à 127 s par jeu dans ce banc (machine chargée par d'autres calculs pendant la mesure),
+  contre moins de 1 s pour l'hybride. Sur la scène entière de Khouribga dans l'application :
+  voir `lab/pipeline/khouribga_fusion_methods.json`.
+
+### 8.4 MHFu-former : adaptation compacte sur CPU
+
+La méthode de l'encadrant est **MHFu-former**, Xue Wang et al.,
+*MHFu-former: a multispectral and hyperspectral image fusion transformer*,
+*International Journal of Applied Earth Observation and Geoinformation*, 2025,
+[DOI 10.1016/j.jag.2025.104843](https://doi.org/10.1016/j.jag.2025.104843).
+Elle fusionne des images hyperspectrales (beaucoup de bandes, pixels larges) et multispectrales
+(moins de bandes, pixels fins). Elle ne classe pas les lithologies.
+
+**Adaptation de labo, pas reproduction du papier.** Deux convolutions extraient 24 cartes par
+image. Un bloc d'attention croisée relie les positions puis les canaux des deux entrées, dans
+des fenêtres de 4 × 4 pixels. Les canaux sont des mélanges appris de bandes. Une convolution
+corrige l'hyperspectral interpolé. Ce bloc local remplace l'extraction à plusieurs échelles,
+les branches complètes Swin/convolution et l'attention exacte du papier. Aucun poids préentraîné.
+
+**Apprentissage sans référence fine.** On dégrade encore les deux entrées selon Wald (même
+flou, rapport 6, recadrage préalable) : l'hyperspectral observé devient la cible à reconstruire.
+La référence sert seulement à noter le résultat. Ce choix d'apprentissage est notre adaptation.
+Budget fixe : 300 mises à jour, lots de 4 extraits de 16 × 16 pixels, erreur quadratique,
+AdamW (pas initial 0,002, décroissance en cosinus), graine 0, au plus 4 fils CPU.
+Normalisation sur l'entrée hyperspectrale ; sortie sans écrêtage, par tuiles de 64 pixels avec
+8 pixels de contexte. Environ 52 000 à 116 000 paramètres. Torch est déjà prévu par l'option
+`dl` de `lab/pyproject.toml`, et chargé seulement pour cette méthode. Code : [`mhfu_style.py`](mhfu_style.py).
+
+**Comparaison principale : flou gaussien, sans bruit.** La méthode existante est choisie pour
+son plus petit angle spectral (SAM) sur chaque jeu, hors vérité terrain ; l'erreur quadratique
+moyenne (RMSE) et le temps sont ceux de cette même méthode. Plus bas = mieux pour ces erreurs.
+Temps = import de Torch, apprentissage et prédiction ; hors lecture et métriques.
+
+| Jeu | Meilleure existante (SAM) | SAM (°), adaptation / existante | RMSE, adaptation / existante | Temps (s), adaptation / existante |
+|---|---|---|---|---|
+| Indian Pines | FUSE | 4,509 / 1,803 | 0,03953 / 0,01365 | 14,4 / 3,2 |
+| Salinas | CNMF | 5,404 / 0,712 | 0,03619 / 0,00395 | 15,8 / 29,7 |
+| Pavia University | Hybride-gauss | 8,797 / 2,714 | 0,06804 / 0,01570 | 14,8 / 0,8 |
+| Cuprite | SFIM | 2,005 / 0,728 | 0,02912 / 0,00625 | 16,0 / 1,1 |
+| Khouribga réel, Wald | SFIM | 1,097 / 0,608 | 0,02496 / 0,01649 | 15,8 / 0,6 |
+
+Les autres erreurs, corrélations, profondeurs de bande et mesures sans référence sont dans
+[`results/fusion_results.csv`](results/fusion_results.csv) et les
+[tableaux complets](results/tables.md). Les mêmes variantes « box », bruit 30 dB et Khouribga
+sans référence sont aussi évaluées, avec les mêmes paramètres d'apprentissage.
+
+**Conclusion.** Cette adaptation ne justifie pas son ajout à l'application : son angle spectral
+est moins bon que la bilinéaire sur les cinq jeux principaux. Peu d'exemples à la seconde échelle
+et attention locale sont des limites possibles, sans cause démontrée. Ces résultats jugent
+notre version et son budget, pas le modèle complet de Wang et al.
+
 ## 9. Limites honnêtes
 
 - **Longueurs d'onde approchées** : les fichiers AVIRIS « corrected » ne contiennent pas les
@@ -392,11 +483,18 @@ Depuis `lab/` (Windows, environnement `uv`) :
 # tests des métriques et du protocole (13 tests)
 .venv/Scripts/python.exe -m pytest fusion/test_metrics.py -q
 
+# adaptation MHFu-former (Torch déjà prévu dans l'option dl)
+uv sync --extra dl --inexact
+.venv/Scripts/python.exe -m pytest fusion classification -q -p no:cacheprovider
+.venv/Scripts/python.exe fusion/run_benchmark.py --methods mhfu_style --datasets indian_pines salinas pavia_university cuprite khouribga_wald --timeout 300
+.venv/Scripts/python.exe fusion/run_benchmark.py --methods mhfu_style --blur box --datasets indian_pines salinas pavia_university cuprite khouribga_wald khouribga_qnr --timeout 300
+.venv/Scripts/python.exe fusion/run_benchmark.py --methods mhfu_style --snr 30 --timeout 300
+
 # protocole principal : 4 jeux × 11 méthodes (+ vérité pour le QNR), ~35 min, dont ~5 min de HySure sur Salinas et 10 min de timeout sur Pavia
 PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe fusion/run_benchmark.py
 
 # sensibilité (méthodes rapides)
-FAST="bilinear hybrid hybrid_gauss sfim gsa glp mtf_glp cnmf fuse"
+FAST="bilinear hybrid hybrid_gauss sfim gsa glp mtf_glp cnmf cnmf_app fuse"
 .venv/Scripts/python.exe fusion/run_benchmark.py --blur box --methods $FAST reference --timeout 300
 .venv/Scripts/python.exe fusion/run_benchmark.py --snr 30   --methods $FAST reference --timeout 300
 

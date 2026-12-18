@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "websig-lithologie-backend"
 version = "0.1.0"
-description = "WebSIG lithologique Khouribga — API FastAPI, workers Celery et moteur geocore (PFE 1 + PFE 2)"
+description = "WebSIG lithologique Khouribga — API FastAPI, workers Celery et moteur geocore"
 requires-python = ">=3.11,<3.14"
 dependencies = [
   "fastapi>=0.115,<1",
@@ -19,8 +19,9 @@ dependencies = [
   "scipy>=1.13,<2",
   "scikit-image>=0.24,<1",
   "onnxruntime>=1.23,<2",
-  # M4 supervised classification (SVM, lab C4 winner) and its grouped cross-validation.
+  # Supervised classification (SVM, lab C4 winner) and its grouped cross-validation.
   "scikit-learn>=1.5,<2",
+  "threadpoolctl>=3.5,<4",
   "pandas>=2.2,<3",
   "rasterio>=1.4,<2",
   "pyproj>=3.6,<4",
@@ -35,7 +36,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.8", "httpx>=0.28,<1"]
-# Optional NVIDIA GPU acceleration of the M3 fusion (WEBSIG_USE_GPU=auto|1). CUDA 12 driver.
+# Optional NVIDIA GPU acceleration of the fusion (WEBSIG_USE_GPU=auto|1). CUDA 12 driver.
 gpu = ["cupy-cuda12x>=13"]
 
 [tool.setuptools.packages.find]
@@ -44,7 +45,7 @@ include = ["app*", "geocore*"]
 
 [tool.setuptools.package-data]
 app = ["resources/*.json"]
-# USGS mineral library of M5 (not a Python file: must be declared or the wheel omits it).
+# USGS mineral library of the unmixing (not a Python file: must be declared or the wheel omits it).
 geocore = ["m3_coregistration/data/*.onnx", "m3_coregistration/data/*.json", "m5_unmixing/data/*.npz"]
 
 [tool.pytest.ini_options]

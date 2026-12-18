@@ -1,4 +1,4 @@
-"""PFE 1 / M1 acquisition: EMIT search (CMR), Sentinel-2 search and windowed reads (STAC),
+"""Acquisition: EMIT search (CMR), Sentinel-2 search and windowed reads (STAC),
 resilient downloads, EMIT-first pair recommendation and cloud-free Sentinel-2 composites.
 Pure library: no FastAPI / Celery / app imports."""
 

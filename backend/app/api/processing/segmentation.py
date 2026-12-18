@@ -1,4 +1,4 @@
-"""PFE 2 — Module 4 routes: seed import, semi-automatic segmentation, results."""
+"""Annotation routes: seed import, semi-automatic segmentation, results."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from app.worker.tasks.report_tasks import report_task
 from geocore.m4_segmentation import field_validation as fv
 from geocore.m4_segmentation.seeds import SEED_CSV_CRS, parse_seed_csv
 
-router = APIRouter(prefix="/api/processing", tags=["processing · M4 annotation"])
+router = APIRouter(prefix="/api/processing", tags=["processing · annotation"])
 MAX_CSV_BYTES = 5 * 1024 * 1024
 
 

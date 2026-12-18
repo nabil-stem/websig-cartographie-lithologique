@@ -1,4 +1,4 @@
-"""Calibrate the M4 thresholds on ground truth (drill holes / mapped outcrops).
+"""Calibrate the segmentation thresholds on ground truth (drill holes / mapped outcrops).
 
 Example (from backend/, real cube produced by a coregistration job):
     .venv/Scripts/python.exe scripts/calibrate_m4.py --cube-dir ../data/jobs/<job_id> \

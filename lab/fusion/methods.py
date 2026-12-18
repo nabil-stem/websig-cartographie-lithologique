@@ -15,13 +15,15 @@
   FWHM = R (MTF gain 0.41 at Nyquist) — reported as ``mtf_glp``.
 - ``glp``: generic (non-MTF) GLP for comparison — same code path as the library's GLP, but the
   low-pass of the pan is an R x R block mean (ideal-like box filter, no sensor-MTF matching).
+- ``mhfu_style``: compact CPU experiment inspired by MHFu-former, not a reproduction;
+  scene-specific Wald self-supervision, see mhfu_style.py (optional torch, extra dl).
 """
 
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 from scipy import ndimage
@@ -34,7 +36,7 @@ HIF = Path(__file__).resolve().parents[1] / "third_party" / "hif"
 def _hif():
     if str(HIF) not in sys.path:
         sys.path.insert(0, str(HIF))
-    import FUNCTION   # noqa: PLC0415  (vendored package, needs HIF on sys.path)
+    import FUNCTION  # noqa: PLC0415  (vendored package, needs HIF on sys.path)
 
     _patch_vca_for_numpy2()
     return FUNCTION
@@ -114,6 +116,34 @@ def hybrid_gauss(pair: WaldPair) -> np.ndarray:
     return hybrid(pair, ms_lowpass_sigma=pair.ratio / (2.0 * np.sqrt(2.0 * np.log(2.0))))
 
 
+def cnmf_app(pair: WaldPair) -> np.ndarray:
+    """The application's CNMF option (geocore.m3_coregistration.cnmf), chained as fuse_to_cog does.
+
+    60 m stage on the HSI and the Sentinel-2 block mean; 10 m abundances (one block here: the
+    result is per pixel); EMIT
+    endmembers refitted on their 60 m mean; fused = E' x abundances. Pixels where Sentinel-2 is
+    unusable keep the bilinear HSI, as in the app.
+    """
+    from geocore.m3_coregistration import cnmf as C
+
+    rows, cols = pair.msi_hr.shape[:2]
+    hsi = np.ascontiguousarray(pair.hsi_lr.transpose(2, 0, 1), dtype="float32")
+    ms_hr = np.ascontiguousarray(pair.msi_hr.transpose(2, 0, 1), dtype="float32")
+    ms_lr = degrade(pair.msi_hr, pair.ratio, sigma=None).transpose(2, 0, 1).astype("float32")
+    fit = C.fit_cnmf(hsi, ms_lr, list(pair.msi_names))
+    coords = _lr_coordinates(rows, cols, pair.ratio)
+    init = np.stack([_sample(a, coords) for a in fit.abundance_lr])
+    abundances, usable = C.block_abundances(C.prepare_blocks(fit, np), ms_hr, init)
+    sums = np.zeros_like(fit.abundance_lr, dtype="float64")
+    counts = np.zeros(fit.abundance_lr.shape[1:], dtype="float64")
+    C.aggregate_to_lr(sums, counts, abundances, coords[0], coords[1], usable)
+    fit = C.refine_endmembers(fit, hsi, C.mean_from_sums(sums, counts, pair.ratio ** 2 // 2))
+    fused = C.reconstruct(C.prepare_blocks(fit, np), abundances)
+    bil = np.stack([_sample(band, coords) for band in hsi])
+    out = np.where(usable[None], fused, bil)
+    return out.transpose(1, 2, 0).astype(np.float64)
+
+
 # ------------------------------------------------------------------------------------------------
 # Generic GLP (box low-pass) — the library's MTF-GLP with its Gaussian low-pass replaced
 
@@ -167,6 +197,13 @@ def _library(name: str) -> Callable[[WaldPair], np.ndarray]:
     return run
 
 
+def mhfu_style(pair: WaldPair) -> np.ndarray:
+    """Load the optional torch dependency only for this fusion method."""
+    from fusion.mhfu_style import fuse
+
+    return fuse(pair)
+
+
 METHODS: dict[str, Callable[[WaldPair], np.ndarray]] = {
     "bilinear": bilinear,
     "hybrid": hybrid,
@@ -176,14 +213,18 @@ METHODS: dict[str, Callable[[WaldPair], np.ndarray]] = {
     "glp": glp_box,
     "mtf_glp": _library("mtf_glp"),
     "cnmf": _library("cnmf"),
+    "cnmf_app": cnmf_app,
     "hysure": _library("hysure"),
     "mapsmm": _library("mapsmm"),
     "fuse": _library("fuse"),
+    "mhfu_style": mhfu_style,
 }
 
 LABELS = {
     "bilinear": "Bilinéaire", "hybrid": "Hybride (app)",
-    "hybrid_gauss": "Hybride-gauss (labo)", "reference": "Vérité terrain", "sfim": "SFIM", "gsa": "GSA",
+    "hybrid_gauss": "Hybride-gauss (labo)", "reference": "Vérité terrain",
+    "sfim": "SFIM", "gsa": "GSA",
     "glp": "GLP", "mtf_glp": "MTF-GLP", "cnmf": "CNMF", "hysure": "HySure",
-    "mapsmm": "MAP-SMM", "fuse": "FUSE",
+    "mapsmm": "MAP-SMM", "fuse": "FUSE", "cnmf_app": "CNMF (app, par blocs)",
+    "mhfu_style": "MHFu-former-style (CPU, labo)",
 }

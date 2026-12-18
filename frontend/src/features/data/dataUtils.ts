@@ -108,7 +108,7 @@ export function dataError(error: unknown, fallback: string): string {
   return fallback;
 }
 
-// ---- Polygon ROI (spec M1/M2: polygon drawn on the map, strict clipping server-side) ----
+// ---- Polygon ROI (polygon drawn on the map, strict clipping server-side) ----
 
 export type LonLat = [number, number];
 /** Same limit as the API (`geocore.io.clip.MAX_VERTICES`). */

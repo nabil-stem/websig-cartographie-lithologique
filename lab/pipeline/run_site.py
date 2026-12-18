@@ -1,6 +1,6 @@
 """Run the application's own pipeline on one site, end to end, through the real API routes.
 
-search (EMIT first) → acquisition (EMIT download + Sentinel-2 composite) → recalage + fusion (M3).
+search (EMIT first) → acquisition (EMIT download + Sentinel-2 composite) → recalage + fusion.
 Celery runs eagerly in-process (same code path as the API tests); scenes go to the real data dir.
 
 Usage (backend venv):  python lab/pipeline/run_site.py youssoufia 2023-08-01 2023-08-31 out.json

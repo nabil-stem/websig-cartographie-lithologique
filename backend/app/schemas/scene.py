@@ -1,7 +1,7 @@
-"""PFE 1 ↔ PFE 2 hand-off contract (docs/CONTEXT.md §6).
+"""Prepared-scene contract between acquisition and processing (docs/CONTEXT.md §6).
 
-PFE 1 writes `data/interim/<scene_id>/manifest.json`; PFE 2 reads it through this model.
-Change it only with the agreement of both PFE students.
+Acquisition writes `data/interim/<scene_id>/manifest.json`; processing reads it through this model.
+Change it only with the agreement of both sides.
 """
 
 from __future__ import annotations

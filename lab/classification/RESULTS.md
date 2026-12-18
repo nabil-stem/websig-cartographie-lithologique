@@ -189,10 +189,12 @@ Lecture :
 
 ## 6. Modèles profonds (CNN 1-D et transformer spectral)
 
-Le « MHSU-Former » cité par l'encadrant n'a pas été retrouvé sous ce nom. Les modèles les plus
-proches que nous ayons trouvés sont SpectralFormer (Hong et al., IEEE TGRS 2022, classification),
-DeepTrans-HSU (démélange, « HSU » = hyperspectral unmixing) et MUFormer. Nous avons donc testé
-une version compacte **de type SpectralFormer** et un **CNN 1-D** de référence (`run_deep.py`) :
+La méthode de l'encadrant a été identifiée : **MHFu-former** (Xue Wang et al., 2025,
+[article](https://doi.org/10.1016/j.jag.2025.104843)). Elle fusionne les images hyperspectrales
+et multispectrales : **ce n'est pas un classifieur**. Voir les
+[résultats de fusion, §8.4](../fusion/RESULTS.md#84-mhfu-former--adaptation-compacte-sur-cpu).
+Pour la classification, nous avons testé une version compacte de type SpectralFormer
+(Hong et al., 2022) et un réseau de convolutions à une dimension (`run_deep.py`) :
 
 - entrée = le spectre d'un pixel seulement (pas de voisinage : un patch spatial augmenterait
   encore la fuite en CV aléatoire, puisque les patchs de test et d'apprentissage se recouvrent) ;
@@ -250,10 +252,10 @@ Lecture :
   contre 2–4 s pour le SVM au même régime (7 à 25 fois plus lents) ; 22 min et 52 min de calcul
   cumulé pour les 45 apprentissages de chacun.
 
-**Conclusion pour l'encadrant** : un modèle de type transformer (SpectralFormer, et a fortiori un
-« MHSU-Former ») n'est pas justifié tant que nous n'avons que quelques dizaines de points de
-terrain par lithologie. Il pourra être réévalué si le client fournit plusieurs centaines de points
-par classe, avec le même protocole de CV spatiale.
+**Conclusion pour l'encadrant** : le transformer spectral testé ne justifie pas son coût avec
+quelques dizaines de points de terrain par lithologie. Il pourra être réévalué avec plusieurs
+centaines de points par classe, en validation spatiale. Cette conclusion ne porte pas sur
+MHFu-former, qui relève de la [fusion (§8.4)](../fusion/RESULTS.md#84-mhfu-former--adaptation-compacte-sur-cpu).
 
 ## 7. Profondeurs de bande du géologue
 
@@ -272,7 +274,7 @@ Aucun effet mesurable (|Δκ| ≤ 0,02, bien en dessous de l'écart-type entre p
 5 variables ajoutées à 200 bandes, sur des scènes de **végétation** où ces creux (conçus pour les
 argiles, carbonates et oxydes de fer) n'ont pas de sens minéralogique — et l'information est de
 toute façon déjà contenue dans les bandes. Sur nos sites, ces profondeurs restent utiles pour
-**interpréter** et **valider** la carte (M4), et elles pourraient aider davantage avec très peu
+**interpréter** et **valider** la carte, et elles pourraient aider davantage avec très peu
 de points ou avec un modèle qui n'utilise qu'elles ; à re-tester sur EMIT avec notre vérité terrain.
 
 ## 8. Recommandation pour l'application
@@ -312,7 +314,7 @@ CV aléatoire sur des pixels d'un même polygone.
    (taille d'un pixel EMIT), pourcentage de couverture (végétation, éboulis, sol), photo, date.
    Des polygones d'affleurements homogènes sont bienvenus mais doivent être nombreux.
 4. **Points de validation séparés** : un jeu indépendant, tiré selon le plan d'échantillonnage
-   stratifié aléatoire du module M4 (`field_validation.py`, Olofsson et al. 2014), jamais utilisé
+   stratifié aléatoire de l'application (`field_validation.py`, Olofsson et al. 2014), jamais utilisé
    pour l'apprentissage.
 5. **Toutes les classes de la légende** : même rares, avec au moins quelques points répartis ; une
    classe présente dans une seule zone ne peut pas être évaluée en CV spatiale (cas d'Alfalfa/Oats

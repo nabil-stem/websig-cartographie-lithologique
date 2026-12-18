@@ -1,7 +1,7 @@
-# ADR-007 — Classification SVM entraînée sur les graines (M4)
+# ADR-007 — Classification SVM entraînée sur les graines
 
 - **Statut :** accepté · 2026-12-02 · chantier C4 du plan de travail
-- **Code :** `backend/geocore/m4_segmentation/svm.py`, option `method: "svm"` de M4
+- **Code :** `backend/geocore/m4_segmentation/svm.py`, option `method: "svm"` de la segmentation
 - **Tests :** `tests/unit/test_m4_svm.py`, `tests/api/test_m5_e2e.py` (SVM sur cube EMIT seul)
 - **Validation :** `lab/classification/validate_app_svm.py`, `lab/pipeline/run_svm_check.py`
 
@@ -11,13 +11,13 @@ convolutif et un transformer spectral, avec une validation croisée spatiale : l
 sur les trois jeux publics et pour toutes les tailles d'échantillon.
 
 ## Décision
-Troisième méthode de M4, à côté de la croissance de région et du Random Walker :
+Troisième méthode de segmentation, à côté de la croissance de région et du Random Walker :
 - **exemples :** chaque graine et ses voisins proches (3 × 3, angle ≤ 3°), marqués par leur graine ;
 - **réglage :** C et γ choisis par validation croisée groupée par graine, dans l'apprentissage seulement ;
 - **exactitude annoncée :** validation croisée **groupée par graine** (une graine n'est jamais coupée
   entre apprentissage et test), car un découpage aléatoire surestime l'exactitude de 2 à 11 points ;
 - **carte :** chaque pixel reçoit la classe la plus probable ; sous 0,5 de probabilité il reste non
-  classé. Les filtres géologiques, le nettoyage et la vectorisation de M4 s'appliquent ensuite.
+  classé. Les filtres géologiques, le nettoyage et la vectorisation s'appliquent ensuite.
 - Probabilités par calibration de Platt (`CalibratedClassifierCV`) : `SVC(probability=True)` est
   déprécié dans scikit-learn 1.9. scikit-learn 1.9.1 ajouté aux dépendances (et au lock).
 
@@ -32,4 +32,4 @@ Troisième méthode de M4, à côté de la croissance de région et du Random Wa
 ## Limites
 L'exactitude est mesurée sur des pixels proches des graines, souvent bien choisis : elle est
 optimiste pour le reste de la carte. Seule une vérité terrain indépendante (plan d'échantillonnage
-de M4) peut valider la carte entière.
+de l'annotation) peut valider la carte entière.

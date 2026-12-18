@@ -1,4 +1,4 @@
-"""PFE 1 routes (`/api/data/...`): sites, catalogue search, acquisition, scene library."""
+"""Data routes (`/api/data/...`): sites, catalogue search, acquisition, scene library."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from app.services.sites import load_sites
 from app.worker.tasks.m1_tasks import acquire_task
 from geocore.io.scene import PREVIEW_NAME
 
-router = APIRouter(prefix="/api/data", tags=["data (PFE 1)"])
+router = APIRouter(prefix="/api/data", tags=["données"])
 log = logging.getLogger(__name__)
 _SCENE_ID = re.compile(r"^[A-Za-z0-9_.\-]+$")
 

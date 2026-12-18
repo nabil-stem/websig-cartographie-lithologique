@@ -83,16 +83,16 @@ def select_model(
     gain = 1 - affine_error / translation_error if translation_error > 1e-12 else 0.0
     chosen = translation
     if affine is None:
-        reason = "Affine is not constrained by the window positions; translation retained"
+        reason = "fenêtres mal réparties pour un modèle affine ; translation conservée"
     elif len(reliable) < min_windows:
-        reason = f"Fewer than {min_windows} reliable windows; translation retained"
+        reason = f"moins de {min_windows} fenêtres fiables ; translation conservée"
     elif translation_error <= 1e-12:
-        reason = "Translation already has zero residual dispersion"
+        reason = "la translation ne laisse aucun résidu"
     elif gain >= min_gain:
         chosen = affine
-        reason = f"Affine residual gain meets the {100 * min_gain:g}% threshold"
+        reason = f"gain du modèle affine supérieur ou égal au seuil de {100 * min_gain:g} %"
     else:
-        reason = f"Affine residual gain below {100 * min_gain:g}%; translation retained"
+        reason = f"gain du modèle affine inférieur à {100 * min_gain:g} % ; translation conservée"
     return chosen, {
         "translation_residual_px": translation_error,
         "affine_residual_px": affine_error,

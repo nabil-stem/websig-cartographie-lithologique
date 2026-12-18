@@ -1,6 +1,6 @@
 import { test, expect, saveFigure } from "./fixtures/test";
 
-// Spec M1/M2: ROI drawn as a polygon on the map; the acquisition request carries it for a strict clip.
+// ROI drawn as a polygon on the map; the acquisition request carries it for a strict clip.
 // Catalogue search and acquisition are mocked (no network, no download): this checks the drawing UI
 // and the request contract; the clipping itself is tested server-side (test_polygon_roi_clips_strictly…).
 const square = (w: number, s: number, e: number, n: number) =>
