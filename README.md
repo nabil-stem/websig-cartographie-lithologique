@@ -390,7 +390,7 @@ du backend, ainsi que le lint et la compilation du frontend.
 | Consulter les mesures et les choix techniques | [Résultats par site](docs/RESULTATS_SITES.md) · [Décisions](docs/decisions/) |
 | Explorer les comparaisons expérimentales | [Laboratoire](lab/README.md) |
 | Comprendre le format des scènes préparées | [Contrat des scènes](docs/CONTRAT_SCENES.md) |
-| Lire le rapport du projet | [Rapport complet (PDF)](docs/rapport/Rapport_WebSIG.pdf) · [Présentation](presentation.pdf) |
+| Lire le rapport du projet | [Rapport complet (PDF)](rapportfinal.pdf) · [Présentation](presentation.pdf) |
 | Préparer une démonstration | [Scénario de démonstration](docs/DEMO_SOUTENANCE.md) |
 | Connaître l’état des tests et les limites | [Rapport de contrôle qualité](QA_REPORT.md) |
 
