@@ -2,8 +2,8 @@
 
 The supervisor asked that a geologist can study the hyperspectral image directly. This writes the
 very same products as the fusion (``fused_cube.tif`` COG, int16 reflectance × 10 000, PIXEL
-interleaved, overviews, and its ``*_bands.json`` sidecar), so the M4 annotation, the spectral
-inspector and the M5 unmixing consume it unchanged. The cube is only reprojected — once, bilinear —
+interleaved, overviews, and its ``*_bands.json`` sidecar), so the annotation, the spectral
+inspector and the unmixing consume it unchanged. The cube is only reprojected — once, bilinear —
 from EMIT's geographic grid to the local UTM zone at the native ≈ 60 m resolution (a projected
 metric grid is what the rest of the chain expects); it contains HSI bands only.
 """

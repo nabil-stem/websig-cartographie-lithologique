@@ -1,4 +1,4 @@
-"""Module 3 Celery task: prepared scenes → common grid → registration → fused COG + JSON report."""
+"""Celery task: prepared scenes → common grid → registration → fused COG + JSON report."""
 
 from __future__ import annotations
 

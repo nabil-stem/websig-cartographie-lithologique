@@ -1,4 +1,4 @@
-"""Module 4 contract: seeds, semi-automatic segmentation request and report.
+"""Annotation contract: seeds, semi-automatic segmentation request and report.
 
 Defaults are chosen for field geologists (Ouled Abdoun): angles in degrees, areas in hectares,
 "phosphate-compatible" wording. Every default is saved in the job's params for traceability.

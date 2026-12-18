@@ -14,7 +14,7 @@ pas une cartographie géologique.
 | Écart d'acquisition | 2,7 h | 2,6 h |
 | Choix de la paire | étude de référence | 1re de la liste « Paires recommandées » (couverture conjointe 99 %) |
 
-## 2. Recalage (Module 3)
+## 2. Recalage
 
 | | Khouribga AOI complète | Khouribga zone de dév. | **Benguerir AOI** |
 |---|---|---|---|
@@ -42,7 +42,7 @@ donc être calculé **par scène**, comme le fait l'outil.
 Le contraste carbonates / argiles diffère nettement entre les deux bassins. L'interprétation géologique
 (nature des verses, faciès exploités) demande la vérité terrain OCP.
 
-## 4. Segmentation (Module 4) — sensibilité au seuil
+## 4. Segmentation — sensibilité au seuil
 
 | Seuil SAM | Khouribga (zone 5,5 × 5,3 km) | Benguerir (zone 5,7 × 5,7 km) |
 |---|---|---|
@@ -90,10 +90,10 @@ et `run_hsi_direct.py`) :
 |---|---|
 | Recherche « EMIT d'abord » | EMIT du 16/08/2023 (couverture 100 %, nuages 0 %) ; 4 dates Sentinel-2 à ±5 j |
 | Composite Sentinel-2 (médiane) | **96 % de l'emprise** observée sans nuage, contre 86 % pour la meilleure date seule |
-| Recalage (M3) | **40,2 → 16,3 m**, hold-out **15,2 m** ; translation (gain affine 18 % < 20 %), décalage 35 m E / 11 m N |
+| Recalage | **40,2 → 16,3 m**, hold-out **15,2 m** ; translation (gain affine 18 % < 20 %), décalage 35 m E / 11 m N |
 | Fusion hybride | cube 135 bandes à 10 m, 2461 × 1898 px, 765 Mo ; acquisition 2 min 16, recalage + fusion 1 min 20 |
-| Démélange SWIR (M5, 10 m) | 65 s ; carbonates à 2312 nm (type dolomite) et 2326–2341 nm (type calcite), argiles Al-OH à 2208 nm, un matériau sans absorption nette qui suit la bande d'exploitation |
-| EMIT seul (60 m) | cube 13 s, démélange 5 s (mêmes familles), annotation M4 3 s avec NDVI tiré d'EMIT |
+| Démélange SWIR (10 m) | 65 s ; carbonates à 2312 nm (type dolomite) et 2326–2341 nm (type calcite), argiles Al-OH à 2208 nm, un matériau sans absorption nette qui suit la bande d'exploitation |
+| EMIT seul (60 m) | cube 13 s, démélange 5 s (mêmes familles), annotation 3 s avec NDVI tiré d'EMIT |
 
 Le hold-out (15,2 m) est du même ordre qu'à Khouribga (12,9 m) et Benguerir (19,4 m).
 

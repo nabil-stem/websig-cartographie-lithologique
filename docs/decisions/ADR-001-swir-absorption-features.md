@@ -1,10 +1,10 @@
-# ADR-001 — Absorption features for "validation des creux d'absorption SWIR" (M4)
+# ADR-001 — Absorption features for "validation des creux d'absorption SWIR"
 
 - **Status:** proposed (default implemented, to confirm with supervisor) · 2026-11-29
 - **Code:** `backend/geocore/m4_segmentation/spectral_features.py` (+ display mirror `frontend/src/features/processing/absorptionFeatures.ts`)
 
 ## Context
-The spec asks M4 to "validate SWIR absorption dips" before keeping propagated phosphate pixels.
+The spec asks the segmentation to "validate SWIR absorption dips" before keeping propagated phosphate pixels.
 The prior guide claimed phosphate absorptions at 2150–2200 and 2300–2350 nm. The literature
 check shows this needs correcting:
 

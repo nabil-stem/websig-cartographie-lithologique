@@ -1,7 +1,7 @@
-"""Module 5 Celery tasks: hyperspectral-only cube ("HSI direct") and spectral unmixing.
+"""Unmixing Celery tasks: hyperspectral-only cube ("HSI direct") and spectral unmixing.
 
 * ``m5.hsi_direct`` — an EMIT scene alone → the same cube products as a fusion job (COG + bands
-  sidecar + colour preview), so M4 annotation, the spectral inspector and M5 work without
+  sidecar + colour preview), so annotation, the spectral inspector and unmixing work without
   Sentinel-2, recalage or fusion.
 * ``m5.unmixing`` — any cube job (fusion or HSI direct) → abundance maps, endmember spectra with
   mineral candidates, reconstruction RMSE.

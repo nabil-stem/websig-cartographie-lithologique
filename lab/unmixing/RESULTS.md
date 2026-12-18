@@ -3,7 +3,7 @@
 *Chantier C3 du plan de travail (réunion du 1er décembre 2026) : le géologue doit pouvoir étudier
 l'image hyperspectrale directement et obtenir des cartes d'abondance.*
 
-## 1. Ce que fait la chaîne (module M5 de l'application)
+## 1. Ce que fait la chaîne (démélange de l'application)
 
 Chaque pixel est vu comme un **mélange** de quelques matériaux purs (« endmembers ») :
 spectre du pixel = Σ proportion × spectre pur, proportions ≥ 0 et de somme 1.

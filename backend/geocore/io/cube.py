@@ -1,7 +1,7 @@
-"""Windowed, budgeted reads of the fused COG (M3 output) for Module 4.
+"""Windowed, budgeted reads of the fused COG for the segmentation.
 
-The full Khouribga-centre cube is 258 bands × 2267 × 2389 (≈ 5.6 GB as float32): Module 4 never
-loads it. It reads the window around the seeds and, when that window exceeds a pixel budget, a
+The full Khouribga-centre cube is 258 bands × 2267 × 2389 (≈ 5.6 GB as float32): the segmentation
+never loads it. It reads the window around the seeds and, when that window exceeds a pixel budget, a
 decimated version served by the COG overviews (factor 2, 4, 8, 16).
 """
 

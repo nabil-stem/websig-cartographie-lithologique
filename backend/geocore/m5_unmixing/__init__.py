@@ -1,4 +1,4 @@
-"""Module 5 — spectral unmixing of a hyperspectral cube into material abundance maps.
+"""Spectral unmixing of a hyperspectral cube into material abundance maps.
 
 HySime (number of materials) → VCA (pure spectra) → FCLS (abundances ≥ 0, sum 1), then each pure
 spectrum is compared with the USGS mineral library. Pure library: no FastAPI / Celery imports.

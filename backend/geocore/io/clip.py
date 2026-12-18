@@ -1,7 +1,7 @@
-"""Strict clipping of a prepared stack to the ROI polygon drawn in the WebSIG (Module 2).
+"""Strict clipping of a prepared stack to the ROI polygon drawn in the WebSIG.
 
 Windowed reads use the polygon's bounding box; every pixel whose centre falls outside the polygon
-then becomes nodata (NaN), so no information from outside the drawn ROI reaches Modules 3–4.
+then becomes nodata (NaN), so no information from outside the drawn ROI reaches the processing.
 """
 
 from __future__ import annotations

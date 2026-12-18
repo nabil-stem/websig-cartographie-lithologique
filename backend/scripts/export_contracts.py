@@ -1,4 +1,4 @@
-"""Regenerate the PFE 1 ↔ PFE 2 contract files from the Pydantic models.
+"""Regenerate the prepared-scene contract files from the Pydantic models.
 
 Usage (from backend/):  .venv/Scripts/python.exe scripts/export_contracts.py
 CI fails (tests/unit/test_contracts.py) if docs/contracts/ is out of date.
@@ -18,8 +18,8 @@ def scene_schema() -> dict:
     schema = SceneProduct.model_json_schema()
     schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
     schema["$id"] = "websig-lithologie/scene_product.schema.json"
-    schema["description"] = ("Manifest written by PFE 1 next to each prepared scene "
-                             "(data/interim/<scene_id>/manifest.json), read by PFE 2.")
+    schema["description"] = ("Manifest written by the acquisition next to each prepared scene "
+                             "(data/interim/<scene_id>/manifest.json), read by the processing.")
     return schema
 
 

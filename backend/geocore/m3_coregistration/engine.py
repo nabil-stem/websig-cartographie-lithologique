@@ -1,4 +1,4 @@
-"""In-memory M3 registration and honest residual-dispersion reporting."""
+"""In-memory registration and honest residual-dispersion reporting."""
 
 from dataclasses import dataclass
 

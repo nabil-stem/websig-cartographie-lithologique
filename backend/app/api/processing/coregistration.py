@@ -1,4 +1,4 @@
-"""PFE 2 — Module 3 routes: launch co-registration, read the RMSE report, download outputs."""
+"""Co-registration routes: launch a job, read the RMSE report, download outputs."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from app.services.scenes import SceneNotFound, load_scene
 from app.worker.tasks.m3_tasks import REPORT_NAME, coregistration_task
 from geocore.m3_coregistration.mhfu import input_band_indices
 
-router = APIRouter(prefix="/api/processing", tags=["processing · M3 recalage"])
+router = APIRouter(prefix="/api/processing", tags=["processing · recalage"])
 
 _MEDIA = {".tif": "image/tiff", ".json": "application/json", ".csv": "text/csv",
           ".geojson": "application/geo+json", ".gpkg": "application/geopackage+sqlite3",

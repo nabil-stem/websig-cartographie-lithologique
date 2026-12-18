@@ -1,9 +1,9 @@
-"""PFE 1 Celery task: acquire (EMIT download / Sentinel-2 windowed COG read) and prepare scenes.
+"""Celery task: acquire (EMIT download / Sentinel-2 windowed COG read) and prepare scenes.
 
 Sentinel-2: only the ROI window of each band is read from the public COGs (HTTP range requests),
 so no 1 GB tile is downloaded. EMIT: the reflectance granule is downloaded once (resumable,
 size + checksum verified), then clipped to the ROI on its native grid. Both end as prepared scenes
-in data/interim (SceneProduct contract) consumed unchanged by Modules 3 and 4.
+in data/interim (SceneProduct contract) consumed unchanged by registration and annotation.
 """
 
 from __future__ import annotations

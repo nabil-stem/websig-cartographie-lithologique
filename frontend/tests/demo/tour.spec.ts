@@ -227,7 +227,7 @@ test("Démonstration WebSIG lithologique — Khouribga", async ({ page }) => {
 
   // 5. Démélange (unmixing) on the same cube
   await key(page, "Alt+Digit4", "Alt+4");
-  await expect(page.getByRole("heading", { name: "Démélange spectral (M5)" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Démélange spectral" })).toBeVisible();
   await page.getByRole("combobox", { name: /Domaine spectral/ }).selectOption("swir");
   await page.getByRole("combobox", { name: /Minéraux candidats/ }).selectOption("sedimentary");
   await caption(page, "5 · Démélange",

@@ -1,6 +1,6 @@
 import { test, expect, saveFigure } from "./fixtures/test";
 
-// PFE 1 « Données » tab against the LIVE public catalogues (NASA CMR + Earth Search STAC).
+// « Données » tab against the LIVE public catalogues (NASA CMR + Earth Search STAC).
 test("Benguerir : recherche des paires EMIT × Sentinel-2 et aperçu d'une scène préparée", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await page.goto("/");

@@ -1,4 +1,4 @@
-"""Offline M3 scientific acceptance tests on small synthetic data."""
+"""Offline registration scientific acceptance tests on small synthetic data."""
 
 import json
 import time

@@ -1,4 +1,4 @@
-# Guide d'utilisation — géologue (Modules 3 et 4)
+# Guide d'utilisation — géologue (recalage et annotation)
 
 WebSIG : **http://localhost:8080** (pile Docker démarrée par `docker compose up -d`).
 

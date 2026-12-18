@@ -131,7 +131,7 @@ details > summary { cursor: pointer; }
 .files a { color: var(--accent); }
 .selftest { padding-top: 0; }
 
-/* M4 annotation: shared panel, field, btn, kv and theme variables above. */
+/* Annotation: shared panel, field, btn, kv and theme variables above. */
 .annotation { min-width: 0; }
 .annotation-stack { display: grid; gap: 10px; min-width: 0; }
 .annotation-actions, .annotation-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -181,7 +181,7 @@ ul.annotation-warning { padding-left: 28px; }
   .annotation .btn { max-width: 100%; }
 }
 
-/* M3 before/after comparator: native modal keeps focus inside the overlay. */
+/* Before/after comparator: native modal keeps focus inside the overlay. */
 .comparator {
   position: fixed; inset: 0; z-index: 1000; margin: 0; padding: 0; border: 0;
   width: 100vw; height: 100dvh; max-width: none; max-height: none;
@@ -243,7 +243,7 @@ ul.annotation-warning { padding-left: 28px; }
   .comparator__opacity input { flex: 1; min-width: 100px; width: auto; }
 }
 
-/* PFE 1 « Données » tab (T-010): shared panel, field, btn, kv, toast and theme variables above. */
+/* « Données » tab: shared panel, field, btn, kv, toast and theme variables above. */
 .data-panel { min-width: 0; }
 .data-section {
   display: grid; gap: 8px; min-width: 0; margin: 0; padding: 10px 0 0;

@@ -109,7 +109,7 @@ corrigée en mémoire au chargement (`float(x)` → `float(x.item())`, même val
 | Q (UIQI) | indice de Wang-Bovik (corrélation, biais, contraste) sur fenêtres 32 × 32, moyenné sur les bandes | 1 |
 | CC | corrélation de Pearson bande par bande, moyennée | 1 |
 | **sCC** | corrélation des images filtrées passe-haut (laplacien) : **le détail spatial ajouté est-il le bon ?** | 1 |
-| **r profondeur de bande** | corrélation entre la carte de profondeur de bande (continuum retiré, `band_depth` de M4) vraie et fusionnée, pour Fe³⁺ 900 nm et la moyenne des 4 bandes SWIR (2150, 2205, 2250, 2330 nm) : **le géologue verra-t-il les bons minéraux ?** | 1 |
+| **r profondeur de bande** | corrélation entre la carte de profondeur de bande (continuum retiré, `band_depth` de l'application) vraie et fusionnée, pour Fe³⁺ 900 nm et la moyenne des 4 bandes SWIR (2150, 2205, 2250, 2330 nm) : **le géologue verra-t-il les bons minéraux ?** | 1 |
 | QNR (Dλ, Ds) | qualité **sans référence** (Alparone 2008) : conservation des relations entre bandes (Dλ) et avec S2 (Ds) | 1 |
 | Temps, mémoire | durée du seul appel de fusion ; pic de mémoire au-dessus du niveau de départ | petit |
 

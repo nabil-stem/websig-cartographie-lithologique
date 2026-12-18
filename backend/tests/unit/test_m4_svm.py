@@ -1,4 +1,4 @@
-"""M4 SVM: training examples around seeds, cross-validation grouped by seed, map and rejection."""
+"""SVM: training examples around seeds, cross-validation grouped by seed, map and rejection."""
 
 import numpy as np
 import pytest

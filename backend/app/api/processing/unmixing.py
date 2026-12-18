@@ -1,4 +1,4 @@
-"""Module 5 routes: hyperspectral-only cube ("HSI direct") and spectral unmixing."""
+"""Unmixing routes: hyperspectral-only cube ("HSI direct") and spectral unmixing."""
 
 from __future__ import annotations
 
@@ -13,12 +13,12 @@ from app.services.scenes import SceneNotFound, load_scene
 from app.worker.tasks.m3_tasks import COG_NAME
 from app.worker.tasks.m5_tasks import UNMIXING_REPORT, hsi_direct_task, unmixing_task
 
-router = APIRouter(prefix="/api/processing", tags=["processing · M5 hyperspectral et démélange"])
+router = APIRouter(prefix="/api/processing", tags=["processing · hyperspectral et démélange"])
 
 
 @router.post("/hsi-direct", status_code=status.HTTP_202_ACCEPTED, response_model=JobAccepted)
 def start_hsi_direct(req: HsiDirectRequest):
-    """Cube EMIT seul (sans Sentinel-2, recalage ni fusion), utilisable par M4 et M5."""
+    """Cube EMIT seul (sans Sentinel-2 ni recalage), utilisable en annotation et démélange."""
     try:
         scene = load_scene(req.hsi_scene_id)
     except SceneNotFound:

@@ -164,7 +164,7 @@ export function CoregistrationPanel({ active, onCubeReady, preselect }: {
       {__DEV_INFO__ && <p className="muted small">
         {mode === "hsi"
           ? "Le géologue travaille directement sur l'image hyperspectrale : ni Sentinel-2, ni recalage, ni fusion. "
-            + "Le cube EMIT est projeté en UTM à sa résolution native et sert à l'annotation (M4) et au démélange (M5)."
+            + "Le cube EMIT est projeté en UTM à sa résolution native et sert à l'annotation et au démélange."
           : "Corrélation de phase pondérée (Hann + passe-bas gaussien) sur fenêtres glissantes, modèle "
             + "parcimonieux et export du cube fusionné en COG."}
       </p>}

@@ -1,6 +1,6 @@
 experiment,site,fold,train_per_family,classifier,n_train,n_test,OA,AA,seconds
-inspector_rule,khouribga,-1,0,règle d'absorption (M5),0,20000,0.94215,,
-inspector_rule,youssoufia,-1,0,règle d'absorption (M5),0,20000,0.84415,,
+inspector_rule,khouribga,-1,0,règle d'absorption,0,20000,0.94215,,
+inspector_rule,youssoufia,-1,0,règle d'absorption,0,20000,0.84415,,
 across_sites,khouribga->youssoufia,-1,1000,svm,5729,12239,0.3743769915842798,0.45712743484378554,15.7
 across_sites,khouribga->youssoufia,-1,1000,rf,5729,12239,0.36424544488928834,0.41274469736837194,2.5
 across_sites,khouribga->youssoufia,-1,1000,xgb,5729,12239,0.36596127134569817,0.4238495258142894,29.8

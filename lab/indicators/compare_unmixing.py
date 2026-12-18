@@ -1,4 +1,4 @@
-"""Independent check of M5 unmixing with the NASA EMIT mineral map (EMITL2BMIN), Youssoufia.
+"""Independent check of the unmixing with the NASA EMIT mineral map (EMITL2BMIN), Youssoufia.
 
 Takes an unmixing job of the application run on the EMIT-only cube of Youssoufia
 (data/jobs/<job>/abundances.tif + unmixing_report.json), puts its abundance maps on the grid of

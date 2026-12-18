@@ -1,4 +1,4 @@
-"""Calibration metrics for Module 4 against ground-truth points (drill holes, mapped outcrops).
+"""Segmentation calibration metrics against ground-truth points (drill holes, mapped outcrops).
 
 Two things matter for an honest score:
 1. **Spatial blocking.** Neighbouring pixels are strongly autocorrelated: if seeds and

@@ -10,7 +10,7 @@ Experiments (results in results/*.csv, figures in results/*.png):
 1. within one site, spatial block cross-validation (blocks of 16 px ~ 900 m, 5 folds, 2 px
    buffer), with 10, 30, 100, 300 and 1000 training pixels per family: how much data is needed;
 2. across sites: trained on all of one basin (<= 1000 px per family), tested on the other;
-3. the "spectral inspector" rule (the absorption reading of M5: position of the deepest SWIR
+3. the "spectral inspector" rule (the absorption reading of the unmixing: position of the deepest SWIR
    absorption -> family), with no training at all, scored against the same labels.
 
 Run (lab venv):  .venv/Scripts/python.exe indicators/run_indicators.py [--figures-only]
@@ -48,7 +48,7 @@ FAMILIES = [
     (5, "Silice (calcédoine, opale)", ("sioh_",)),
     (6, "Oxydes de fer", ("fe3+", "fe2+")),
 ]
-# M5's absorption families (rule of the spectral inspector) and the NASA families they cover.
+# Absorption families (rule of the spectral inspector) and the NASA families they cover.
 RULE_TO_FAMILIES = {"CO₃ / Mg-OH": {1, 2}, "Al-OH": {3, 4}, "Fe-OH / Si-OH": {5}}
 
 
@@ -139,7 +139,7 @@ def across_sites(data: dict, rows: list) -> None:
 
 
 def inspector_rule(site: str, labels, cube, wl, rows: list, sample: int = 20_000) -> dict:
-    """M5's absorption reading on labelled pixels; agreement with NASA at the family level."""
+    """Absorption reading on labelled pixels; agreement with NASA at the family level."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
     from geocore.m5_unmixing.library import absorption_feature
 
@@ -157,7 +157,7 @@ def inspector_rule(site: str, labels, cube, wl, rows: list, sample: int = 20_000
         hits += truth in RULE_TO_FAMILIES.get(family, set())
     # Can the rule tell carbonates (1) from chlorite/talc (2)? Both fall in "CO3 / Mg-OH".
     rows.append({"experiment": "inspector_rule", "site": site, "fold": -1, "train_per_family": 0,
-                 "classifier": "règle d'absorption (M5)", "n_train": 0, "n_test": len(pick),
+                 "classifier": "règle d'absorption", "n_train": 0, "n_test": len(pick),
                  "OA": hits / len(pick), "AA": np.nan, "seconds": np.nan})
     return confusion
 

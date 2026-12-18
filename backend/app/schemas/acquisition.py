@@ -1,4 +1,4 @@
-"""PFE 1 (Modules 1–2) contract: catalogue search, recommended pairs, acquisition request."""
+"""Acquisition contract: catalogue search, recommended pairs, acquisition request."""
 
 from __future__ import annotations
 

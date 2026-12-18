@@ -1,4 +1,4 @@
-# ADR-006 — Mode hyperspectral direct (EMIT seul) et démélange spectral (M5)
+# ADR-006 — Mode hyperspectral direct (EMIT seul) et démélange spectral
 
 - **Statut :** accepté · 2026-12-02 · suite de la réunion avec l'encadrant du 2026-12-01 (chantier C3)
 - **Code :** `backend/geocore/m3_coregistration/hsi_direct.py`, `backend/geocore/m5_unmixing/`,
@@ -18,12 +18,12 @@ endmembers, proportions par pixel).
 Une tâche `m5.hsi_direct` écrit, à partir d'une scène EMIT seule, **exactement les mêmes fichiers**
 qu'une tâche de fusion : `fused_cube.tif` (COG int16 × 10 000, entrelacé par pixel, aperçus),
 `fused_cube_bands.json` (bandes `source: "HSI"` uniquement, `sharpening.mode: "hsi_direct"`) et
-`preview_rgb.tif`. L'annotation (M4), l'inspecteur spectral et le démélange (M5) fonctionnent donc
+`preview_rgb.tif`. L'annotation, l'inspecteur spectral et le démélange fonctionnent donc
 **sans aucune modification**. Le cube est seulement reprojeté (une interpolation bilinéaire) de la
 grille géographique d'EMIT vers la zone UTM locale. La résolution est le **plus grand côté** du
 pixel EMIT (0,00054° fait 60 m nord–sud mais ≈ 51 m est–ouest à 33° N) : jamais de suréchantillonnage.
 
-Seule adaptation de M4 : sans bandes B04/B08, le **NDVI** est calculé avec les bandes
+Seule adaptation de l'annotation : sans bandes B04/B08, le **NDVI** est calculé avec les bandes
 hyperspectrales les plus proches de 665 et 833 nm (le masque de végétation reste actif).
 
 ### 2.2 Démélange : HySime → VCA → FCLS exact
@@ -56,7 +56,7 @@ hyperspectrales les plus proches de 665 et 833 nm (le masque de végétation res
 | Auto-identification | 577/577 spectres USGS reconnus (bandes EMIT, bruit 0,5 % ; 1 erreur selon le tirage du bruit) |
 | Cuprite | Al-OH 2180–2208 nm (alunite, micas, smectite) ; 2142 nm = buddingtonite, hors bibliothèque, classée « autre » |
 | Youssoufia, cube 10 m (4,7 M px) | 65 s (SWIR) ; carbonates à 2312 / 2326–2341 nm, argiles à 2208 nm |
-| Youssoufia, EMIT seul (60 m) | cube 13 s, démélange 5 s, M4 3 s avec NDVI EMIT (1,0 % exclu à 0,3) |
+| Youssoufia, EMIT seul (60 m) | cube 13 s, démélange 5 s, annotation 3 s avec NDVI EMIT (1,0 % exclu à 0,3) |
 
 ## 4. Limites
 - **Bibliothèque complétée le 2026-12-02** : aux 307 spectres splib07a s'ajoutent 270 spectres de

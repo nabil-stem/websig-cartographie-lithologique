@@ -343,7 +343,7 @@ def build_html(ctx: ReportContext) -> str:
 <title>{esc(ctx.title)}</title><style>{CSS}</style></head><body>
 <header><h1>{esc(ctx.title)}</h1>
 <p class="subtitle">Cartographie lithologique semi-automatique · EMIT (hyperspectral) recalé sur
-Sentinel-2 · WebSIG Modules 3 et 4</p>
+Sentinel-2 · WebSIG Lithologie</p>
 <table class="meta">{head}</table>
 <div class="status"><strong>Statut : document de travail.</strong> Les polygones sont
 « compatibles » avec les graines placées par le géologue ; ils ne constituent pas une carte

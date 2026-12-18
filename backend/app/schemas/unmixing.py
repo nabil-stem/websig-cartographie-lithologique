@@ -1,4 +1,4 @@
-"""Module 5 contract: hyperspectral-only cube ("HSI direct") and spectral unmixing requests."""
+"""Unmixing contract: hyperspectral-only cube ("HSI direct") and spectral unmixing requests."""
 
 from __future__ import annotations
 

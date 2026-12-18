@@ -274,7 +274,7 @@ Aucun effet mesurable (|Δκ| ≤ 0,02, bien en dessous de l'écart-type entre p
 5 variables ajoutées à 200 bandes, sur des scènes de **végétation** où ces creux (conçus pour les
 argiles, carbonates et oxydes de fer) n'ont pas de sens minéralogique — et l'information est de
 toute façon déjà contenue dans les bandes. Sur nos sites, ces profondeurs restent utiles pour
-**interpréter** et **valider** la carte (M4), et elles pourraient aider davantage avec très peu
+**interpréter** et **valider** la carte, et elles pourraient aider davantage avec très peu
 de points ou avec un modèle qui n'utilise qu'elles ; à re-tester sur EMIT avec notre vérité terrain.
 
 ## 8. Recommandation pour l'application
@@ -314,7 +314,7 @@ CV aléatoire sur des pixels d'un même polygone.
    (taille d'un pixel EMIT), pourcentage de couverture (végétation, éboulis, sol), photo, date.
    Des polygones d'affleurements homogènes sont bienvenus mais doivent être nombreux.
 4. **Points de validation séparés** : un jeu indépendant, tiré selon le plan d'échantillonnage
-   stratifié aléatoire du module M4 (`field_validation.py`, Olofsson et al. 2014), jamais utilisé
+   stratifié aléatoire de l'application (`field_validation.py`, Olofsson et al. 2014), jamais utilisé
    pour l'apprentissage.
 5. **Toutes les classes de la légende** : même rares, avec au moins quelques points répartis ; une
    classe présente dans une seule zone ne peut pas être évaluée en CV spatiale (cas d'Alfalfa/Oats

@@ -1,4 +1,4 @@
-"""M5 unmixing: HySime, VCA and the exact FCLS on synthetic mixtures; mineral library matching."""
+"""Unmixing: HySime, VCA and the exact FCLS on synthetic mixtures; mineral library matching."""
 
 import numpy as np
 import pytest

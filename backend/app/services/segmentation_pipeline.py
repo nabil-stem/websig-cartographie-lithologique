@@ -1,4 +1,4 @@
-"""Module 4 pipeline shared by the Celery task and the calibration script (one code path).
+"""Segmentation pipeline shared by the Celery task and the calibration script (one code path).
 
 Order: window around seeds (COG, pixel budget) → NDVI exclusion as an allowed mask → region growing
 or Random Walker on HSI bands → SWIR absorption validation (ADR-001) → optional phosphate preset →
@@ -72,8 +72,8 @@ def run_pipeline(
     progress: Callable[[float, str, str], None] = lambda *_: None,
     extent_points: Sequence = (),
 ) -> PipelineResult:
-    """Run M4 up to the cleaned label map. `extent_points` (objects with lon/lat) only enlarge
-    the processing window — the calibration script passes its validation points there."""
+    """Run the segmentation up to the cleaned label map. `extent_points` (objects with lon/lat)
+    only enlarge the processing window — the calibration script passes its points there."""
     warnings: list[str] = []
     # 1. Window around the seeds ------------------------------------------------------------
     progress(0.02, "lecture", "Lecture du cube fusionné autour des graines")

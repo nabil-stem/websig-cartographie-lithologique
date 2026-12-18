@@ -1,4 +1,4 @@
-"""Lookup of prepared scenes (PFE 1 → PFE 2 hand-off) by id."""
+"""Lookup of prepared scenes by id."""
 
 from __future__ import annotations
 

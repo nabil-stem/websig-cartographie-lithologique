@@ -1,4 +1,4 @@
-"""Real-data check of the M4 SVM against region growing, through the API (Celery eager).
+"""Real-data check of the SVM against region growing, through the API (Celery eager).
 
 Uses the latest EMIT-only cube and its latest unmixing job: for the 3 most abundant materials,
 8 seeds each on the purest pixels, at least 10 pixels (600 m) apart so they are independent.

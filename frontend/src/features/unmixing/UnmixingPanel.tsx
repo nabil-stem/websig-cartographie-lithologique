@@ -1,4 +1,4 @@
-// Module 5 « Démélange » tab: HySime → VCA → FCLS on the active cube (fusion or EMIT only),
+// « Démélange » tab: HySime → VCA → FCLS on the active cube (fusion or EMIT only),
 // pure spectra with their main SWIR absorption and USGS mineral candidates, abundance maps.
 import type { Map as MlMap } from "maplibre-gl";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
@@ -114,7 +114,7 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
 
   return (
     <section className="panel">
-      <h2>Démélange spectral{__DEV_INFO__ && " (M5)"}</h2>
+      <h2>Démélange spectral</h2>
       <p className="muted small">
         Un pixel EMIT de 60 m mélange plusieurs roches. Le démélange retrouve les quelques{" "}
         <strong>membres purs</strong> (endmembers : le spectre d'un matériau « pur » de la scène) et, pour

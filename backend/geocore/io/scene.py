@@ -144,7 +144,7 @@ def ensure_scene_extras(scene_dir) -> dict:
     # Many-band PIXEL-interleaved files: GDAL decompresses each block once per band unless the block
     # cache holds it (> 10 min for a 285-band scene with the default cache). Large cache + threads,
     # and overviews only for multispectral scenes: the uint8 preview covers HSI map display, and
-    # Module 4 reads the fused COG, which has its own overviews.
+    # The segmentation reads the fused COG, which has its own overviews.
     gdal_env = rasterio.Env(GDAL_CACHEMAX=2048 * 1024**2, GDAL_NUM_THREADS="ALL_CPUS")
     with gdal_env, rasterio.open(raster_path, "r+") as dst:
         if dst.count <= MAX_BANDS_FOR_OVERVIEWS and not dst.overviews(1):

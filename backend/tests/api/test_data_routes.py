@@ -1,4 +1,4 @@
-"""PFE 1 routes and the m1.acquire task, with the network replaced by in-memory fakes."""
+"""Data routes and the m1.acquire task, with the network replaced by in-memory fakes."""
 
 from types import SimpleNamespace
 
@@ -207,7 +207,7 @@ def test_acquisition_retries_dns_and_transfer_without_repeating_completed_steps(
 
 
 def test_polygon_roi_clips_strictly_and_is_kept_in_the_manifest(client, monkeypatch, fake_network):
-    """Spec M1/M2: ROI drawn as a polygon, strict clipping (pixels outside → nodata)."""
+    """ROI drawn as a polygon, strict clipping (pixels outside → nodata)."""
     import json
 
     import rasterio

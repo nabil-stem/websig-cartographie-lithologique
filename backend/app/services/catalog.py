@@ -14,7 +14,7 @@ from geocore.acquisition.cmr_emit import search_emit
 from geocore.acquisition.pairs import recommend_pairs
 from geocore.acquisition.stac_s2 import search_s2
 
-USER_AGENT = "websig-lithologie/0.1 (EMINES PFE)"
+USER_AGENT = "websig-lithologie/0.1 (EMINES)"
 
 
 def http_session() -> requests.Session:

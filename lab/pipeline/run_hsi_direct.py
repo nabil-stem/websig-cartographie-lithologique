@@ -1,6 +1,6 @@
 """HSI-direct chain on one prepared EMIT scene, through the real API routes (Celery eager).
 
-EMIT alone → hyperspectral cube (M5) → spectral unmixing (M5) → annotation (M4) with seeds put
+EMIT alone → hyperspectral cube → spectral unmixing → annotation with seeds put
 automatically on the purest pixels of the two most abundant materials that have a SWIR absorption.
 
 Usage (backend venv):  python lab/pipeline/run_hsi_direct.py emit_<…>_youssoufia out.json

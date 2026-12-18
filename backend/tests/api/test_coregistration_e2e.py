@@ -1,4 +1,4 @@
-"""End-to-end M3: synthetic prepared scenes → POST /coregistration → eager Celery → report + COG."""
+"""End-to-end registration: synthetic scenes → POST /coregistration → Celery → report + COG."""
 
 import numpy as np
 import pytest

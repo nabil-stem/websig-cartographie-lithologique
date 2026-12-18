@@ -1,4 +1,4 @@
-"""End-to-end M5: synthetic EMIT scene → HSI direct cube → unmixing → M4 on the HSI-only cube."""
+"""End-to-end unmixing: synthetic EMIT scene → HSI direct cube → unmixing → annotation."""
 
 import json
 
@@ -91,7 +91,7 @@ def test_hsi_direct_then_unmixing_then_annotation(client, hsi_scene):
     first = [float(v) for v in rows[1].split(",")]
     np.testing.assert_allclose(first[1:], [m["spectrum"][0] for m in unmix["endmembers"]])
 
-    # M4 on the HSI-only cube: NDVI comes from the hyperspectral bands (no S2 B04/B08).
+    # Annotation on the HSI-only cube: NDVI comes from the hyperspectral bands (no S2 B04/B08).
     lon = LON0 + (COLS * 0.75) * D
     lat = LAT1 - (ROWS * 0.5) * D
     seeds = [{"lon": lon + k * 2 * D, "lat": lat, "class_name": "Carbonate"} for k in range(5)]

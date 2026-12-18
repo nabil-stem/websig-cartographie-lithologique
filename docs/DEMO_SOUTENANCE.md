@@ -1,4 +1,4 @@
-# Scénario de démonstration — soutenance PFE 2 (≈ 12 min)
+# Scénario de démonstration — soutenance (≈ 12 min)
 
 **Avant la séance (J−1)** : `docker compose up -d` (avec `WEBSIG_HOST_DATA=C:/websig-data`). Lancer une
 fois le recalage de la zone de développement et la segmentation de démonstration pour avoir des

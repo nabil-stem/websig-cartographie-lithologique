@@ -61,8 +61,8 @@ youssoufia rf         10                0.376  0.421
                       300               0.615  0.634
                       1000              0.689  0.661
        experiment                   site  fold  train_per_family               classifier  n_train  n_test        OA        AA  seconds
-0  inspector_rule              khouribga    -1                 0  règle d'absorption (M5)        0   20000  0.942150       NaN      NaN
-1  inspector_rule             youssoufia    -1                 0  règle d'absorption (M5)        0   20000  0.844150       NaN      NaN
+0  inspector_rule              khouribga    -1                 0  règle d'absorption             0   20000  0.942150       NaN      NaN
+1  inspector_rule             youssoufia    -1                 0  règle d'absorption             0   20000  0.844150       NaN      NaN
 2    across_sites  khouribga->youssoufia    -1              1000                      svm     5729   12239  0.374377  0.457127     15.7
 3    across_sites  khouribga->youssoufia    -1              1000                       rf     5729   12239  0.364245  0.412745      2.5
 4    across_sites  khouribga->youssoufia    -1              1000                      xgb     5729   12239  0.365961  0.423850     29.8

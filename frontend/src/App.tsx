@@ -15,11 +15,11 @@ import { digitOf, useKeydown } from "./shortcuts";
 
 type Tab = "data" | "m3" | "m4" | "m5";
 
-const TABS: { id: Tab; label: string; owner: string }[] = [
-  { id: "data", label: "Données", owner: "PFE 1" },
-  { id: "m3", label: "Recalage", owner: "M3" },
-  { id: "m4", label: "Annotation", owner: "M4" },
-  { id: "m5", label: "Démélange", owner: "M5" },
+const TABS: { id: Tab; label: string }[] = [
+  { id: "data", label: "Données" },
+  { id: "m3", label: "Recalage" },
+  { id: "m4", label: "Annotation" },
+  { id: "m5", label: "Démélange" },
 ];
 
 function HealthBadge() {
@@ -162,7 +162,6 @@ export default function App() {
               onClick={() => setTab(t.id)}
             >
               {t.label}
-              {__DEV_INFO__ && <small>{t.owner}</small>}
             </button>
           ))}
         </nav>

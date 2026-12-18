@@ -114,7 +114,7 @@ export interface RegistrationReport {
   absolute_accuracy?: { indicative_m: number | null; s2_geolocation_ce95_m?: number; note: string; reference?: string };
 }
 
-/** Module 5 — EMIT-only cube ("hyperspectral direct") and spectral unmixing. */
+/** EMIT-only cube ("hyperspectral direct") and spectral unmixing. */
 export interface HsiDirectParams { hsi_bin: 1 | 2; resolution_m?: number | null }
 
 export interface HsiDirectReport {
@@ -314,7 +314,7 @@ export type SegmentationGeoJson = import("geojson").FeatureCollection<
   { class: string; code: number; color: string; area_ha: number; mean_sam_deg: number | null }
 >;
 
-// M4 calls share the existing request/error handling and JSON helper.
+// Annotation calls share the existing request/error handling and JSON helper.
 export const annotationApi = {
   presets: () => request<SegmentationPresets>("/api/processing/segmentation/presets"),
   importSeeds: (file: File, crs: string, defaultClass: string) => {
@@ -396,7 +396,7 @@ export interface ReportSummary {
 }
 
 // ---------------------------------------------------------------------------------------------
-// PFE 1 — « Données » tab (T-010): site catalogue, EMIT × Sentinel-2 search, acquisition, library.
+// « Données » tab: site catalogue, EMIT × Sentinel-2 search, acquisition, library.
 // Base `/api/data`. Shares `request`, `json` and `JobAccepted` above; acquisition jobs are polled
 // with the existing `api.job` / `useJob` and cancelled with `api.cancelJob`.
 

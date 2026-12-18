@@ -11,8 +11,7 @@ WebSIG Lithologie est un **système d’information géographique (SIG) accessib
 Il permet de télécharger des images satellites, d’examiner leur signature spectrale, de délimiter
 des zones de roches similaires et d’exporter les résultats vers un logiciel SIG comme QGIS.
 
-Le projet est développé dans le cadre des projets de fin d’études **PFE 1 et PFE 2 à EMINES —
-Université Mohammed VI Polytechnique**. Les principaux sites étudiés sont les bassins phosphatés
+Le projet informatique est réalisé à **EMINES — Université Mohammed VI Polytechnique**. Les principaux sites étudiés sont les bassins phosphatés
 d’**Ouled Abdoun (Khouribga)** et de **Gantour (Benguerir)**, au Maroc.
 
 ![Exemple de carte lithologique avec des points de référence et des zones classées](docs/figures/e2e/annotation-resultat.png)
@@ -138,7 +137,12 @@ git clone https://github.com/nabil-stem/websig-cartographie-lithologique.git
 cd websig-cartographie-lithologique
 ```
 
-Créer le fichier de configuration avec la commande correspondant à votre système :
+### 2. Configurer les données (facultatif)
+
+**L’application démarre sans configuration.** Le fichier `.env.demo` fournit un jeton NASA Earthdata de
+démonstration pour télécharger les images EMIT. Il est valable **jusqu’au 28 janvier 2027**.
+
+Pour changer un réglage ou utiliser son propre jeton, copier le modèle puis modifier `.env` :
 
 ```powershell
 # Windows — PowerShell
@@ -150,17 +154,13 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-### 2. Configurer les données
-
-Ouvrir `.env` dans un éditeur de texte. Deux réglages sont utiles pour commencer :
-
 | Variable | Utilité |
 |---|---|
 | `WEBSIG_HOST_DATA` | Dossier des images sur votre machine. Par défaut : `./data`. Exemple sous Windows : `C:/websig-data`. |
-| `WEBSIG_EARTHDATA_TOKEN` | Jeton NASA Earthdata nécessaire au téléchargement EMIT. Voir la [procédure de configuration](docs/EXPLOITATION.md#jeton-nasa-earthdata-emit). |
+| `WEBSIG_EARTHDATA_TOKEN` | Jeton NASA Earthdata personnel ; remplace celui de `.env.demo`. Voir la [procédure de configuration](docs/EXPLOITATION.md#jeton-nasa-earthdata-emit). |
 
-**Sentinel-2 ne nécessite aucun identifiant.** Sans jeton Earthdata, le téléchargement EMIT
-reste indisponible. Conserver les jetons dans `.env`, qui est ignoré par Git.
+**Sentinel-2 ne nécessite aucun identifiant.** Sans jeton Earthdata valide, seul le téléchargement
+EMIT est indisponible. Un jeton personnel se place dans `.env`, qui est ignoré par Git.
 
 Les autres réglages, dont le GPU et la durée de conservation des résultats, sont décrits dans
 le [guide d’exploitation](docs/EXPLOITATION.md).
@@ -385,11 +385,12 @@ du backend, ainsi que le lint et la compilation du frontend.
 | Utiliser l’annotation, les exports et la validation | [Guide du géologue](docs/GUIDE_GEOLOGUE.md) |
 | Installer, configurer ou dépanner l’application | [Guide d’exploitation](docs/EXPLOITATION.md) |
 | Interpréter les signatures des roches | [Inspecteur spectral](docs/INSPECTEUR_SPECTRAL.md) |
-| Comprendre le démélange et le mode EMIT seul | [Démélange spectral — M5](docs/decisions/ADR-006-hsi-direct-and-unmixing.md) |
-| Comprendre la classification à partir des graines | [Classification SVM — M4](docs/decisions/ADR-007-m4-svm-classification.md) |
+| Comprendre le démélange et le mode EMIT seul | [Démélange spectral](docs/decisions/ADR-006-hsi-direct-and-unmixing.md) |
+| Comprendre la classification à partir des graines | [Classification SVM](docs/decisions/ADR-007-m4-svm-classification.md) |
 | Consulter les mesures et les choix techniques | [Résultats par site](docs/RESULTATS_SITES.md) · [Décisions](docs/decisions/) |
 | Explorer les comparaisons expérimentales | [Laboratoire](lab/README.md) |
-| Comprendre les échanges entre les modules | [Contrat PFE 1 → PFE 2](docs/INTERFACE_PFE1.md) |
+| Comprendre le format des scènes préparées | [Contrat des scènes](docs/CONTRAT_SCENES.md) |
+| Lire le rapport du projet | [Rapport complet (PDF)](docs/rapport/Rapport_WebSIG.pdf) · [Présentation](presentation.pdf) |
 | Préparer une démonstration | [Scénario de démonstration](docs/DEMO_SOUTENANCE.md) |
 | Connaître l’état des tests et les limites | [Rapport de contrôle qualité](QA_REPORT.md) |
 

@@ -1,11 +1,11 @@
-# ADR-002 — M4: processing extent, memory budget and field-calibrated defaults
+# ADR-002 — Segmentation: processing extent, memory budget and field-calibrated defaults
 
 - **Status:** accepted (defaults to re-calibrate with OCP ground truth) · 2026-11-29
 - **Code:** `backend/geocore/io/cube.py`, `backend/app/worker/tasks/m4_tasks.py`, `backend/app/schemas/segmentation.py`
 
 ## Context
 The fused cube for the Khouribga development area is 258 bands × 2267 × 2389 (≈ 5.6 GB as float32).
-M4 is for *generating local ground truth around seeds* (weak supervision), not for classifying the
+The segmentation is for *generating local ground truth around seeds* (weak supervision), not for classifying the
 whole basin in one pass. Geologists also need parameters they can reason about (degrees, hectares)
 and outputs that open cleanly in their GIS.
 

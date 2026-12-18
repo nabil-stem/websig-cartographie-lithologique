@@ -1,4 +1,4 @@
-"""Module 4 Celery task: seeds → spectral propagation → geological filters → polygons + exports.
+"""Segmentation Celery task: seeds → spectral propagation → geological filters → polygons + exports.
 
 Pipeline (each stage counted in the report so a geologist can see what removed what):
   window around seeds (COG, pixel budget) → NDVI exclusion (allowed mask) → region growing or

@@ -18,10 +18,10 @@
 | B4 | Minimum mapping unit | **1 ha** (≈ 3 native EMIT pixels of 0.36 ha) | Polygons smaller than the native 60 m pixel are artefacts of upsampling to 10 m | `min_area_ha` default |
 | B5 | Success criterion | **Overall accuracy ≥ 0.85** on spatially independent validation points, reported with the error matrix, user's / producer's accuracies and **95 % Wilson intervals**; reference: OA 0.92 (PRISMA, 4 classes, Benguerir) | Olofsson et al. 2014 good practices; Benguerir PRISMA study | `calibration.py` (`wilson_ci`, `meets_target`) |
 | C1 | Extent | Development areas for daily work; full AOI supported (5 min 19 s, reproduces the reference study) | Measured | sites catalogue |
-| C2 | Sensors | EMIT (+ Sentinel-2). PRISMA / EnMAP plug in through the same scene contract | Contract `SceneProduct` | `docs/INTERFACE_PFE1.md` |
+| C2 | Sensors | EMIT (+ Sentinel-2). PRISMA / EnMAP plug in through the same scene contract | Contract `SceneProduct` | `docs/CONTRAT_SCENES.md` |
 | C3 | Deployment | Local Docker on a trusted network; no built-in authentication (put behind VPN / SSO proxy) | Ops guide | `docs/EXPLOITATION.md` |
-| C4 | Repository | One Git monorepo; PFE 1 owns `/api/data`, PFE 2 `/api/processing` | Spec « Synergie » | repo layout |
-| C5 | Seed storage | Browser storage + archived with every job (`job.json`) for reproducibility | Simplicity; each result reproducible | M4 |
+| C4 | Repository | One Git monorepo; acquisition under `/api/data`, processing under `/api/processing` | Spec « Synergie » | repo layout |
+| C5 | Seed storage | Browser storage + archived with every job (`job.json`) for reproducibility | Simplicity; each result reproducible | Annotation |
 
 ## Consequences
 - All reports mark these values as provisional. When the supervisor answers, update this ADR and the

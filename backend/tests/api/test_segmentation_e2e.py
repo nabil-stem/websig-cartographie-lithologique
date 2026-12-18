@@ -1,4 +1,4 @@
-"""End-to-end M4 on a synthetic Ouled-Abdoun-like scene written as a fused cube (COG + sidecar).
+"""End-to-end segmentation on a synthetic Ouled-Abdoun-like scene (fused COG + sidecar).
 
 Layout (10 m pixels, 150 × 150, UTM 29N):
   ┌──────────── background (bright, slope down) ─────────────┐
@@ -249,7 +249,7 @@ def test_adaptive_sam_threshold_targets_a_coverage(client, cube_job):
 
 
 def _fake_registration(folder):
-    """Minimal M3 outputs so the report draws its registration section."""
+    """Minimal registration outputs so the report draws its registration section."""
     (folder / "report.json").write_text(json.dumps({
         "inputs": {"hsi": {"scene_id": "emit_20231127T140054_benguerir", "sensor": "EMIT",
                            "acquired_at": "2023-11-27T14:00:54+00:00"},

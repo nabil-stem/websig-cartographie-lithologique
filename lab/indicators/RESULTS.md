@@ -107,7 +107,7 @@ Exactitude équilibrée (hasard : 17 %) :
 
 Résultats : `results/transfer_results.csv`, journal `transfer.log`.
 
-## 5. Contrôle indépendant du démélange (M5)
+## 5. Contrôle indépendant du démélange
 
 `compare_unmixing.py` : démélange de l'application sur Youssoufia (EMIT seul, 8 membres purs),
 et pour chaque membre, les familles NASA là où il domine (proportion ≥ 0,5).

@@ -1,4 +1,4 @@
-"""Pure in-memory M3 registration; moving(p+d)==reference(p), dy>0 south, dx>0 east."""
+"""Pure in-memory registration; moving(p+d)==reference(p), dy>0 south, dx>0 east."""
 
 from .engine import RegistrationResult, register_grids
 from .fusion import FusionResult, fuse_to_cog

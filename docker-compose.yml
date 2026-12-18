@@ -8,6 +8,9 @@ x-backend: &backend
   restart: unless-stopped
   logging: *logging
   env_file:
+    # Demo Earthdata token for the project evaluation; a personal .env overrides it.
+    - path: .env.demo
+      required: false
     - path: .env
       required: false
   environment:
