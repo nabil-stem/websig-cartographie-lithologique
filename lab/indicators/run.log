@@ -1,0 +1,71 @@
+{
+ "khouribga": {
+  "Carbonates (calcite, dolomite)": 41130,
+  "Mg-OH : chlorite, talc, épidote": 97245,
+  "Argiles et micas Al-OH": 2962,
+  "Sulfates d'Al (alunite)": 8697,
+  "Silice (calcédoine, opale)": 729,
+  "Oxydes de fer": 2158
+ },
+ "youssoufia": {
+  "Carbonates (calcite, dolomite)": 98599,
+  "Mg-OH : chlorite, talc, épidote": 15464,
+  "Argiles et micas Al-OH": 1240,
+  "Sulfates d'Al (alunite)": 39029,
+  "Silice (calcédoine, opale)": 9653,
+  "Oxydes de fer": 335
+ }
+}
+across khouribga -> youssoufia done
+across youssoufia -> khouribga done
+khouribga fold 0 done
+khouribga fold 1 done
+khouribga fold 2 done
+khouribga fold 3 done
+khouribga fold 4 done
+youssoufia fold 0 done
+youssoufia fold 1 done
+youssoufia fold 2 done
+youssoufia fold 3 done
+youssoufia fold 4 done
+                                           OA     AA
+site       classifier train_per_family              
+khouribga  rf         10                0.386  0.418
+                      30                0.515  0.527
+                      100               0.561  0.585
+                      300               0.610  0.634
+                      1000              0.667  0.667
+           svm        10                0.468  0.501
+                      30                0.596  0.615
+                      100               0.675  0.693
+                      300               0.713  0.728
+                      1000              0.749  0.750
+           xgb        10                0.382  0.413
+                      30                0.519  0.534
+                      100               0.575  0.596
+                      300               0.629  0.651
+                      1000              0.687  0.684
+youssoufia rf         10                0.376  0.421
+                      30                0.476  0.499
+                      100               0.530  0.554
+                      300               0.588  0.603
+                      1000              0.648  0.626
+           svm        10                0.466  0.485
+                      30                0.600  0.605
+                      100               0.678  0.701
+                      300               0.721  0.743
+                      1000              0.765  0.771
+           xgb        10                0.397  0.429
+                      30                0.487  0.502
+                      100               0.551  0.580
+                      300               0.615  0.634
+                      1000              0.689  0.661
+       experiment                   site  fold  train_per_family               classifier  n_train  n_test        OA        AA  seconds
+0  inspector_rule              khouribga    -1                 0  règle d'absorption (M5)        0   20000  0.942150       NaN      NaN
+1  inspector_rule             youssoufia    -1                 0  règle d'absorption (M5)        0   20000  0.844150       NaN      NaN
+2    across_sites  khouribga->youssoufia    -1              1000                      svm     5729   12239  0.374377  0.457127     15.7
+3    across_sites  khouribga->youssoufia    -1              1000                       rf     5729   12239  0.364245  0.412745      2.5
+4    across_sites  khouribga->youssoufia    -1              1000                      xgb     5729   12239  0.365961  0.423850     29.8
+5    across_sites  youssoufia->khouribga    -1              1000                      svm     5335   13551  0.473987  0.427134     10.3
+6    across_sites  youssoufia->khouribga    -1              1000                       rf     5335   13551  0.397978  0.360492      2.4
+7    across_sites  youssoufia->khouribga    -1              1000                      xgb     5335   13551  0.492879  0.442500     28.9

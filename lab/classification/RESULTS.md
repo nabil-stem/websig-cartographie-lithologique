@@ -189,10 +189,12 @@ Lecture :
 
 ## 6. Modèles profonds (CNN 1-D et transformer spectral)
 
-Le « MHSU-Former » cité par l'encadrant n'a pas été retrouvé sous ce nom. Les modèles les plus
-proches que nous ayons trouvés sont SpectralFormer (Hong et al., IEEE TGRS 2022, classification),
-DeepTrans-HSU (démélange, « HSU » = hyperspectral unmixing) et MUFormer. Nous avons donc testé
-une version compacte **de type SpectralFormer** et un **CNN 1-D** de référence (`run_deep.py`) :
+La méthode de l'encadrant a été identifiée : **MHFu-former** (Xue Wang et al., 2025,
+[article](https://doi.org/10.1016/j.jag.2025.104843)). Elle fusionne les images hyperspectrales
+et multispectrales : **ce n'est pas un classifieur**. Voir les
+[résultats de fusion, §8.4](../fusion/RESULTS.md#84-mhfu-former--adaptation-compacte-sur-cpu).
+Pour la classification, nous avons testé une version compacte de type SpectralFormer
+(Hong et al., 2022) et un réseau de convolutions à une dimension (`run_deep.py`) :
 
 - entrée = le spectre d'un pixel seulement (pas de voisinage : un patch spatial augmenterait
   encore la fuite en CV aléatoire, puisque les patchs de test et d'apprentissage se recouvrent) ;
@@ -250,10 +252,10 @@ Lecture :
   contre 2–4 s pour le SVM au même régime (7 à 25 fois plus lents) ; 22 min et 52 min de calcul
   cumulé pour les 45 apprentissages de chacun.
 
-**Conclusion pour l'encadrant** : un modèle de type transformer (SpectralFormer, et a fortiori un
-« MHSU-Former ») n'est pas justifié tant que nous n'avons que quelques dizaines de points de
-terrain par lithologie. Il pourra être réévalué si le client fournit plusieurs centaines de points
-par classe, avec le même protocole de CV spatiale.
+**Conclusion pour l'encadrant** : le transformer spectral testé ne justifie pas son coût avec
+quelques dizaines de points de terrain par lithologie. Il pourra être réévalué avec plusieurs
+centaines de points par classe, en validation spatiale. Cette conclusion ne porte pas sur
+MHFu-former, qui relève de la [fusion (§8.4)](../fusion/RESULTS.md#84-mhfu-former--adaptation-compacte-sur-cpu).
 
 ## 7. Profondeurs de bande du géologue
 
