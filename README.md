@@ -30,9 +30,12 @@ sources et les résultats de calcul ne sont pas inclus dans le dépôt.
 - [Installation rapide](#installation-rapide)
 - [Première utilisation](#première-utilisation)
 - [Comprendre les résultats](#comprendre-les-résultats)
+- [Limites connues](#limites-connues)
+- [Architecture](#architecture)
 - [Organisation du projet](#organisation-du-projet)
 - [Développement et tests](#développement-et-tests)
 - [Documentation](#documentation)
+- [Équipe et remerciements](#équipe-et-remerciements)
 - [Contribuer](#contribuer)
 
 ## Fonctionnalités
@@ -47,13 +50,13 @@ L’application utilise deux sources d’images :
 Depuis l’interface, on peut :
 
 - **Acquérir les données** : choisir une zone, rechercher les images disponibles et les télécharger.
-- **Recaler et fusionner** : corriger le décalage géographique des images et les combiner sur une même grille, ou travailler avec **EMIT seul**.
-- **Annoter et classer** : placer des points de référence, appelés *graines*, ou importer des sondages CSV, puis délimiter les classes de roches.
-- **Effectuer un démélange spectral** : estimer les proportions des signatures de matériaux présentes dans chaque pixel et proposer des candidats minéralogiques.
+- **Recaler et fusionner** : corriger le décalage géographique des images et les combiner sur une même grille, avec quatre méthodes au choix, ou travailler avec **EMIT seul**.
+- **Annoter et classer** : placer des points de référence, appelés *graines*, ou importer des sondages CSV, délimiter les classes de roches, puis **comparer les méthodes** côte à côte.
+- **Effectuer un démélange spectral** : estimer les proportions des signatures de matériaux présentes dans chaque pixel, proposer des candidats minéralogiques et télécharger les spectres en CSV.
 - **Valider et exporter** : préparer des points de contrôle sur le terrain, télécharger des couches SIG et produire un rapport géologique.
 
 Les exports comprennent, selon le traitement, des fichiers **GeoPackage, Shapefile, GeoJSON,
-GeoTIFF, CSV** et des rapports **HTML/PDF**. Les images de travail sont enregistrées en **COG**,
+GeoTIFF, CSV** et des rapports **HTML** (à imprimer en PDF depuis le navigateur). Les images de travail sont enregistrées en **COG**,
 un format GeoTIFF adapté à la lecture de grandes images.
 
 ## L’application en images
@@ -68,7 +71,7 @@ et la limite de nuages. Le contour sert ensuite à découper les images acquises
 
 [![Zone d’étude polygonale dessinée sur le fond satellite de Khouribga, avec les critères d’acquisition dans le panneau latéral](docs/figures/readme/zone-etude-khouribga.png)](docs/figures/readme/zone-etude-khouribga.png)
 
-*Extrait de la démonstration à 00:59 : une emprise personnalisée suit la zone minière.*
+*Une emprise personnalisée de quatre sommets autour de la zone minière.*
 
 ### Vérifier l’alignement des images
 
@@ -99,8 +102,8 @@ la carte, tandis que leurs spectres restent visibles dans le panneau latéral.
 
 [![Démélange spectral à Khouribga avec les spectres de huit matériaux et une carte colorée des proportions de trois matériaux](docs/figures/readme/demelange-khouribga.png)](docs/figures/readme/demelange-khouribga.png)
 
-*Extrait de la démonstration à 05:16 : les couleurs représentent des proportions de signatures,
-pas une carte de minéraux confirmés. Les contours de classification restent superposés.*
+*Les couleurs représentent des proportions de signatures,
+pas une carte de minéraux confirmés.*
 
 <details>
 <summary>Voir aussi la validation de terrain et les exports</summary>
@@ -108,13 +111,14 @@ pas une carte de minéraux confirmés. Les contours de classification restent su
 L’application prépare des points de contrôle répartis par classe, exporte une fiche CSV et
 des points GPS, puis calcule les indicateurs de précision après import de la fiche remplie.
 
-[![Plan de validation avec points de contrôle sur la carte, exports CSV et GPX et tableau de précision par classe](docs/figures/e2e/validation-terrain.png)](docs/figures/e2e/validation-terrain.png)
+[![Plan de validation avec points de contrôle sur la carte, réglages et exports CSV, GPX et GeoJSON](docs/figures/e2e/validation-terrain.png)](docs/figures/e2e/validation-terrain.png)
 
-*Les scores affichés proviennent d’une fiche de démonstration ; ils ne constituent pas une
+*Les points affichés forment un plan de visite ; aucune observation n’est encore saisie. Ce n’est pas une
 mesure de précision fondée sur des observations de terrain indépendantes.*
 
 Un [aperçu du rapport géologique](docs/figures/e2e/rapport-geologue-html.png) présente les
 cartes, les spectres, les surfaces par classe et les résultats de validation réunis dans un document.
+La fiche de terrain utilisée pour cet aperçu est fictive : sa précision de 100 % n’est pas un résultat.
 
 </details>
 
@@ -212,9 +216,16 @@ La fusion hybride utilisée par défaut ajoute les contours de Sentinel-2 tout e
 profondeurs des creux d’absorption dans l’infrarouge à ondes courtes (*SWIR*), utilisés pour
 étudier les argiles et les carbonates.
 
-Dans **Recalage → Paramètres avancés → Passage de l’EMIT à 10 m**, choisir **MHFU-former
-(apprentissage profond)** pour utiliser le modèle préentraîné, ou **Bilinéaire** pour interpoler
-le cube. [Conditions d’utilisation de MHFU-former](docs/EXPLOITATION.md#fusion-mhfu-former)
+Dans **Recalage → Passage de l’EMIT à 10 m**, quatre méthodes sont proposées :
+
+| Méthode | Principe | Quand l’utiliser |
+|---|---|---|
+| **Hybride** (par défaut) | Ajoute les contours de Sentinel-2 par un facteur commun dans le SWIR | Cas général |
+| **CNMF** | Démélange couplé d’EMIT et de Sentinel-2 | Comparaison, image bruitée ; plus lent, atténue un peu les creux |
+| **Bilinéaire** | Simple agrandissement | Référence sans détail ajouté |
+| **MHFU-former** | Réseau de neurones préentraîné, expérimental | Essais ; demande les dix bandes Sentinel-2 et quelques minutes ([conditions](docs/EXPLOITATION.md#fusion-mhfu-former)) |
+
+Les mesures comparées sont dans [`lab/fusion/RESULTS.md`](lab/fusion/RESULTS.md).
 
 Le recalage est évalué sur des fenêtres d’image réservées à la validation, non utilisées pour
 ajuster la correction. Le rapport les désigne par **résidu « hold-out »**. Cette mesure évalue
@@ -229,6 +240,46 @@ usage minier.
 Les [résultats par site](docs/RESULTATS_SITES.md) et les [décisions scientifiques](docs/decisions/)
 détaillent les protocoles, les mesures et leurs limites.
 
+## Limites connues
+
+- **Aucune validation sur le terrain.** Les graines fournies sont des points de démonstration choisis
+  sur les spectres. Aucune observation indépendante ne confirme les cartes produites.
+- **Le phosphate n’est pas détecté directement.** La francolite n’a presque pas de creux propre dans
+  le SWIR : l’application repère des zones *compatibles*, pas des teneurs ni des réserves.
+- **La grille à 10 m ne crée pas d’information minérale à 10 m** : un objet de moins de 60 m ne peut
+  pas être identifié par sa composition.
+- **Pas d’authentification** : poste local ou réseau de confiance uniquement.
+- **Une tâche de calcul à la fois** par défaut, pour limiter la mémoire ; les suivantes attendent.
+- **CNMF et MHFU-former prennent quelques minutes sur processeur** : 6 min 15 s pour CNMF à Khouribga et
+  1 min 50 s pour MHFU-former à Benguerir sur le poste de test (Docker, 16 cœurs logiques).
+- **Annulation coopérative** : une tâche annulée s’arrête au prochain point de contrôle.
+- Seules des images **EMIT** ont été testées ; PRISMA et EnMAP sont prévus par le format des scènes.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  geo(["Géologue<br/>navigateur"]) --> web["Frontend<br/>React, MapLibre, Plotly<br/>nginx : 8080"]
+  web -->|"/api"| api["API<br/>FastAPI : 8000"]
+  api -->|"soumet et suit les tâches"| redis[("Redis<br/>file et états")]
+  beat["Celery Beat<br/>nettoyage toutes les 6 h"] --> redis
+  redis --> worker["Worker Celery<br/>moteur geocore"]
+  worker <--> disk[("Disque partagé<br/>scènes, cubes COG, résultats")]
+  api -->|"tuiles, spectres, exports"| disk
+  worker -->|"téléchargements"| cat["NASA CMR / LP DAAC<br/>Earth Search (Sentinel-2)"]
+  api -->|"recherche"| cat
+```
+
+Un calcul long ne bloque pas l’interface : l’API crée une tâche, Celery l’exécute, et le navigateur
+suit sa progression. Les images restent sur le disque partagé ; Redis ne transporte que des messages.
+
+| Partie | Technologies |
+|---|---|
+| Interface | React 19, TypeScript, Vite, MapLibre GL, Plotly |
+| API et tâches | Python 3.12, FastAPI, Pydantic, Celery, Redis |
+| Calcul scientifique | NumPy, SciPy, scikit-image, scikit-learn, Rasterio/GDAL, GeoPandas, ONNX Runtime |
+| Déploiement et tests | Docker Compose, nginx, pytest, Ruff, Playwright, GitHub Actions |
+
 ## Organisation du projet
 
 ```text
@@ -240,14 +291,11 @@ frontend/
   src/          Interface React / TypeScript et carte interactive
   tests/        Tests de parcours utilisateur avec Playwright
 docs/           Guides, décisions scientifiques et résultats
-lab/            Expériences sur des jeux de données publics
+lab/            Expériences de fusion, de classification et de démélange
 data/           Données locales ; les images satellites ne sont pas versionnées
 ```
 
-L’interface utilise **React, MapLibre et Plotly** et communique avec une API **FastAPI**.
-Les traitements longs sont exécutés en arrière-plan par **Celery**, avec **Redis** comme file
-de tâches. Le moteur scientifique `geocore` est indépendant de l’API et utilise notamment
-NumPy, SciPy, Rasterio et GeoPandas. Le dossier `lab/` possède son propre environnement et
+Le moteur scientifique `geocore` ne dépend ni de l’API ni de Celery. Le dossier `lab/` possède son propre environnement et
 n’est pas nécessaire pour lancer l’application.
 
 **L’application ne possède pas d’authentification intégrée.** Elle est prévue pour un poste
@@ -316,14 +364,16 @@ npm run lint
 npm run build
 ```
 
-Pour les tests navigateur, démarrer la pile Docker puis exécuter depuis `frontend/` :
+Pour les tests navigateur (13 parcours), démarrer la pile Docker puis exécuter depuis `frontend/` :
 
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-Les parcours avec un recalage réel nécessitent les scènes locales de Khouribga. Les tests
+Les parcours réels nécessitent les scènes préparées de Khouribga et de Benguerir, ainsi qu’un accès
+à Internet pour les catalogues. Sans ces scènes, ils échouent : ce n’est pas un défaut du code.
+Les contrôles effectués et leurs résultats sont consignés dans [QA_REPORT.md](QA_REPORT.md). Les tests
 backend utilisent principalement des données synthétiques ; ceux marqués `realdata` sont
 ignorés lorsque les images requises sont absentes. GitHub Actions exécute les tests et le lint
 du backend, ainsi que le lint et la compilation du frontend.
@@ -341,6 +391,17 @@ du backend, ainsi que le lint et la compilation du frontend.
 | Explorer les comparaisons expérimentales | [Laboratoire](lab/README.md) |
 | Comprendre les échanges entre les modules | [Contrat PFE 1 → PFE 2](docs/INTERFACE_PFE1.md) |
 | Préparer une démonstration | [Scénario de démonstration](docs/DEMO_SOUTENANCE.md) |
+| Connaître l’état des tests et les limites | [Rapport de contrôle qualité](QA_REPORT.md) |
+
+## Équipe et remerciements
+
+Projet réalisé par **Bilal Bahchani, Nabil Es-saadi, Siraj Habsaia et Zaynab Talbi**, élèves à
+EMINES — Université Mohammed VI Polytechnique.
+
+Données et ressources utilisées : réflectances **EMIT** (NASA / LP DAAC), images **Sentinel-2**
+(programme Copernicus, via Earth Search) et bibliothèque spectrale de l’**USGS**. Le modèle
+MHFU-former s’inspire de [Wang et al. (2025)](https://doi.org/10.1016/j.jag.2025.104843) ; il s’agit
+d’une réimplémentation du projet, pas du code officiel des auteurs.
 
 ## Contribuer
 

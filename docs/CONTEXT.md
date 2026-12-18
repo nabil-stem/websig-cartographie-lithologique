@@ -1,7 +1,8 @@
 # PFE 2 — Project Context
 
-> Source of truth for *what* we build and *why*. `CLAUDE.md` says *how* to work.
-> Built on 2026-11-29 from `CAHIER DES CHARGES PFEs (1).pdf` and an audit of the
+> Source of truth for *what* we build and *why*. Internal working note: `T-001` … `T-011` are the
+> former work tickets, kept in the Git history.
+> Built on 2026-11-29 from [`CAHIER_DES_CHARGES.pdf`](CAHIER_DES_CHARGES.pdf) and an audit of the
 > prior prototypes in the parent folder.
 
 ---

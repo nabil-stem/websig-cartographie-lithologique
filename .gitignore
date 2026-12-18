@@ -25,6 +25,7 @@ __pycache__/
 
 # Node
 node_modules/
+*.tsbuildinfo
 dist/
 test-results/
 test-results-demo/
@@ -35,6 +36,9 @@ playwright-report/
 docs/tickets/*.codex-last-message.md
 .vscode/
 .idea/
+
+# Third-party repositories cloned for the reproducibility audit (pinned in VERSIONS.json)
+audit_reproductibilite/_repos/
 
 # Tool debug output
 debug.log
