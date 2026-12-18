@@ -5,7 +5,7 @@ import { fmtDate, fmtDateTime, utcDay } from "./dataUtils";
 export interface SceneCouple { hsi: SceneSummary; msi: SceneSummary }
 
 /** Acquisition label of a prepared scene id: `{sensor}_{YYYYMMDDTHHMMSS}_{label}`. */
-const sceneLabel = (sceneId: string) => sceneId.split("_").slice(2).join("_");
+export const sceneLabel = (sceneId: string) => sceneId.split("_").slice(2).join("_");
 
 /** hsi + msi couples, newest first: same UTC day, or same acquisition (a Sentinel-2 composite is
  *  dated by its Sentinel-2 date nearest to EMIT, which may be a few days away). */
@@ -19,6 +19,16 @@ export function sceneCouples(scenes: SceneSummary[]): SceneCouple[] {
     }
   }
   return couples.sort((a, b) => b.hsi.acquired_at.localeCompare(a.hsi.acquired_at));
+}
+
+/** Sentinel-2 scene to propose with an EMIT scene: the current one if they form a couple, else the same
+ *  acquisition, else the same day. Without any couple, the current (or first) scene is kept. */
+export function matchingMsi(scenes: SceneSummary[], hsiId: string, currentId: string): string {
+  const options = sceneCouples(scenes).filter((c) => c.hsi.scene_id === hsiId).map((c) => c.msi.scene_id);
+  if (options.includes(currentId)) return currentId;
+  return options.find((id) => sceneLabel(id) === sceneLabel(hsiId)) ?? options[0]
+    ?? scenes.find((s) => s.kind === "msi" && s.scene_id === currentId)?.scene_id
+    ?? scenes.find((s) => s.kind === "msi")?.scene_id ?? "";
 }
 
 /** 6. Prepared scenes (data/interim): preview on the map, delete with in-UI confirmation, send to Recalage. */

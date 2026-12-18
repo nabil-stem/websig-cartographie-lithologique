@@ -325,7 +325,7 @@ def build_html(ctx: ReportContext) -> str:
         + f"<p class='small'>{esc(ctx.software)}</p></section>")
 
     figs = sorted(ctx.figures.values(), key=lambda f: f.number)
-    toc = "".join(f"<li><a href='#s{i}'>{i}. {esc(t)}</a></li>" for i, t in enumerate(
+    toc = "".join(f"<li><a href='#s{i}'>{esc(t)}</a></li>" for i, t in enumerate(
         ["Synthèse", "Interprétation du géologue", "Données et chaîne de traitement",
          "Recalage géométrique", "Carte lithologique", "Signatures spectrales",
          "Validation de terrain", "Contrôles qualité", "Limites et statut",

@@ -68,7 +68,7 @@ export interface CoregistrationParams {
   fc: number;
   window_px: number;
   export_cog: boolean;
-  sharpening: "hybrid" | "bilinear" | "mhfu";
+  sharpening: "hybrid" | "cnmf" | "bilinear" | "mhfu";
   hsi_bin: 1 | 2;
 }
 
@@ -78,6 +78,9 @@ export interface SharpeningInfo {
   vnir_bands?: number;
   swir_bands?: number;
   vnir_fit_rmse?: number | null;
+  /** CNMF only: number of endmember spectra and reconstruction error at 60 m (reflectance). */
+  endmembers?: number;
+  hsi_fit_rmse?: number;
 }
 
 export interface JobFile {
@@ -163,7 +166,8 @@ export interface UnmixingReport {
   library: string;
   library_size: number;
   mineral_context?: "all" | "sedimentary";
-  files: { abundances: string; rmse: string; endmembers: string };
+  /** endmembers_csv: absent from reports written before the CSV export existed. */
+  files: { abundances: string; rmse: string; endmembers: string; endmembers_csv?: string };
   limitations: string[];
 }
 

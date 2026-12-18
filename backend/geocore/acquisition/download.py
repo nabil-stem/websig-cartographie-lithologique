@@ -164,7 +164,8 @@ def download_file(
     restarts from 0. ``max_retries`` is the number of retries after the first attempt, waiting
     ``backoff_s * 2**k``. A size or checksum mismatch deletes the partial file and raises
     DownloadError (no final file). An already complete and verified dest makes no network call.
-    Supply ``partial_path`` alongside ``dest`` on the same filesystem to isolate concurrent transfers.
+    Supply ``partial_path`` alongside ``dest`` on the same filesystem to isolate concurrent
+    transfers.
     Returns {"path", "bytes", "checksum_verified", "resumed", "attempts"}.
     """
     dest = Path(dest)

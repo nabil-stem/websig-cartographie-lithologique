@@ -82,6 +82,14 @@ def test_hsi_direct_then_unmixing_then_annotation(client, hsi_scene):
     total = np.nansum(abundances, axis=0)[np.isfinite(abundances[0])]
     np.testing.assert_allclose(total, 1.0, atol=1e-4)
     assert client.get(f"/api/processing/rasters/{unmix_job}/abundances.tif").status_code == 200
+    # Endmember spectra as a spreadsheet table: one row per band, one column per endmember.
+    table = client.get(f"/api/processing/files/{unmix_job}/{unmix['files']['endmembers_csv']}")
+    assert table.status_code == 200 and table.headers["content-type"].startswith("text/csv")
+    rows = table.content.decode("utf-8-sig").strip().splitlines()
+    assert rows[0].split(",")[0] == "longueur_onde_nm" and rows[0].count("EM") == 3
+    assert len(rows) == 1 + len(unmix["wavelengths_nm"])
+    first = [float(v) for v in rows[1].split(",")]
+    np.testing.assert_allclose(first[1:], [m["spectrum"][0] for m in unmix["endmembers"]])
 
     # M4 on the HSI-only cube: NDVI comes from the hyperspectral bands (no S2 B04/B08).
     lon = LON0 + (COLS * 0.75) * D

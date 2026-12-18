@@ -40,6 +40,34 @@ test("Le recalage reste suivi entre onglets et le journal retrouve les tâches a
   expect(submitted).toBe(1);
 });
 
+test("Le recalage propose deux images du même site et suit le changement de scène EMIT", async ({ page }) => {
+  const scene = (scene_id: string, kind: string, sensor: string, acquired_at: string) =>
+    ({ scene_id, kind, sensor, acquired_at, bands: [] });
+  await page.route("**/api/data/scenes", (r) => r.fulfill({ json: [
+    scene("emit_20220819T140214_khouribga", "hsi", "EMIT", "2022-08-19T14:02:14Z"),
+    scene("emit_20220819T140214_khouribga-center", "hsi", "EMIT", "2022-08-19T14:02:14Z"),
+    scene("emit_20231127T140054_benguerir", "hsi", "EMIT", "2023-11-27T14:00:54Z"),
+    scene("s2a_20231127T112218_benguerir", "msi", "SENTINEL2", "2023-11-27T11:22:18Z"),
+    scene("s2b_20220819T110619_khouribga", "msi", "SENTINEL2", "2022-08-19T11:06:19Z"),
+    scene("s2b_20220819T110619_khouribga-center", "msi", "SENTINEL2", "2022-08-19T11:06:19Z"),
+  ] }));
+  await page.goto("/");
+  const hsi = page.getByRole("combobox", { name: "Image hyperspectrale", exact: true });
+  const msi = page.getByRole("combobox", { name: "Référence Sentinel-2", exact: true });
+  await expect(hsi).toHaveValue("emit_20220819T140214_khouribga");
+  await expect(msi).toHaveValue("s2b_20220819T110619_khouribga");
+  await expect(msi.locator("option:checked")).toContainText("khouribga · SENTINEL2");
+  await hsi.selectOption("emit_20231127T140054_benguerir");
+  await expect(msi).toHaveValue("s2a_20231127T112218_benguerir");
+  await hsi.selectOption("emit_20220819T140214_khouribga-center");
+  await expect(msi).toHaveValue("s2b_20220819T110619_khouribga-center");
+  // A deliberate choice survives a tab switch, which reloads the list.
+  await msi.selectOption("s2b_20220819T110619_khouribga");
+  await page.getByRole("tab", { name: /Annotation/ }).click();
+  await page.getByRole("tab", { name: /Recalage/ }).click();
+  await expect(msi).toHaveValue("s2b_20220819T110619_khouribga");
+});
+
 test("Le panneau défile dans la fenêtre de la carte sur ordinateur et mobile", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: /Annotation/ }).click();

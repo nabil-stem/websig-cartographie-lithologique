@@ -21,6 +21,7 @@ dependencies = [
   "onnxruntime>=1.23,<2",
   # M4 supervised classification (SVM, lab C4 winner) and its grouped cross-validation.
   "scikit-learn>=1.5,<2",
+  "threadpoolctl>=3.5,<4",
   "pandas>=2.2,<3",
   "rasterio>=1.4,<2",
   "pyproj>=3.6,<4",

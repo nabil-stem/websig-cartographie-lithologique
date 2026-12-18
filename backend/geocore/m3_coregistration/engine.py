@@ -59,9 +59,9 @@ def register_grids(
     notify(0.4, "model", "Ajustement du modèle")
     model, selection = select_model(reliable, min_gain)
     limitations = [
-        "RMSE = dispersion of per-window phase-correlation shifts, not check-point accuracy",
-        "Overlapping windows are spatially dependent; holdout is not independent ground truth",
-        "Upsampling HSI does not create spatial detail at the finer grid resolution",
+        "la RMSE mesure la dispersion des décalages par fenêtre, pas une précision GPS",
+        "les fenêtres se chevauchent : le contrôle réservé n'est pas une vérité indépendante",
+        "agrandir EMIT ne crée pas de détail spatial à la résolution de la grille fine",
     ]
     holdout_report = None
     if holdout:
@@ -126,8 +126,8 @@ def register_grids(
             "window_px": int(size_px), "stride_px": int(stride_px), "upsample": int(upsample),
             "min_valid": float(min_valid), "r_min": float(r_min), "mad_k": float(mad_k),
         },
-        "convention": "shift d means moving(p + d) == reference(p); "
-                      "dy>0 = south, dx>0 = east (pixels)",
+        "convention": "le décalage d vérifie EMIT(p + d) = Sentinel-2(p) ; "
+                      "dy > 0 : sud, dx > 0 : est (pixels)",
         "grid": {"rows": int(reference.shape[0]), "cols": int(reference.shape[1]),
                  "resolution_m": float(resolution_m)},
         "windows": {"total": int(len(measurements)), "measured": measured_count,

@@ -91,7 +91,7 @@ test("Démonstration WebSIG lithologique — Khouribga", async ({ page }) => {
     "On choisit un site ou on dessine l'emprise (rectangle ou polygone). L'application interroge les " +
     "catalogues NASA et ESA, choisit d'abord <b>la meilleure image EMIT</b> puis les images Sentinel-2 à ±5 jours.", 7000);
   await page.getByRole("combobox", { name: /^Site/ }).selectOption("youssoufia");
-  await expect(page.getByText(/Emprise provisoire/)).toBeVisible();
+  await expect(page.getByText(/emprise provisoire/i)).toBeVisible();
   await page.waitForTimeout(1500);
   await caption(page, "Nouveaux sites",
     "Youssoufia, Fès et Azrou rejoignent Khouribga et Benguerir. Chaque emprise a été placée sur une image " +
@@ -132,11 +132,11 @@ test("Démonstration WebSIG lithologique — Khouribga", async ({ page }) => {
     "Le géologue peut aussi travailler <b>directement sur l'image hyperspectrale</b> : ni Sentinel-2, ni " +
     "recalage, ni fusion. Le cube EMIT sert alors tel quel à l'annotation et au démélange.", 7000);
   await page.getByRole("radio", { name: /Fusion EMIT/ }).check();
-  await page.getByText("Paramètres avancés", { exact: true }).first().click();
-  await caption(page, "Passage de l'EMIT à 10 m : hybride",
+  await page.getByText("Comparer les méthodes", { exact: false }).click();
+  await caption(page, "Passage de l'EMIT à 10 m : hybride ou CNMF",
     "Le bilinéaire ne fait que lisser les pixels de 60 m. L'<b>hybride</b> reprend les contours vus par " +
-    "Sentinel-2 à 10 m, mais garde intacts les creux d'absorption SWIR mesurés par EMIT : aucun creux " +
-    "n'est inventé. Les bandes EMIT voisines sont moyennées deux à deux (≈ 15 nm).", 9000);
+    "Sentinel-2 à 10 m, mais garde intacts les creux d'absorption mesurés par EMIT. <b>CNMF</b> (démélange " +
+    "couplé) lisse le bruit mais adoucit ces creux. Le tableau donne les mesures sur nos vraies images.", 10000);
   await key(page, "Control+Enter", "Ctrl+Entrée");
   await expect(page.getByLabel("Progression", { exact: true })).toBeVisible();
   await caption(page, "Calcul en cours (≈ 1 min)",

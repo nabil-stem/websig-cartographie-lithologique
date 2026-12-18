@@ -27,7 +27,11 @@ from app.worker.celery_app import celery_app
 from app.worker.tasks.progress import celery_progress
 from geocore.acquisition.cmr_emit import parse_datetime, search_emit
 from geocore.acquisition.composite import composite_s2
-from geocore.acquisition.download import RETRYABLE_HTTP_STATUS, RetryableDownloadError, download_file
+from geocore.acquisition.download import (
+    RETRYABLE_HTTP_STATUS,
+    RetryableDownloadError,
+    download_file,
+)
 from geocore.acquisition.stac_s2 import S2Item, read_s2_window, search_s2
 from geocore.io.clip import clip_to_polygon
 from geocore.io.emit import read_emit_l3
@@ -266,8 +270,8 @@ def _acquire(label, bbox, emit_id, s2_ids, roi, s2_composite, job_id,
             checksum=granule["checksum"],
             checksum_algorithm=granule["checksum_algorithm"],
             partial_path=dest.with_name(f"{dest.name}.{job_id}.part"), max_retries=0,
-            progress=lambda p, step, msg="": report(start + 0.5 * (1 - start) * p,
-                                                    "emit_download", f"Téléchargement EMIT · {msg}"),
+            progress=lambda p, step, msg="": report(
+                start + 0.5 * (1 - start) * p, "emit_download", f"Téléchargement EMIT · {msg}"),
         ), "Téléchargement NASA EMIT")
         (dest.parent / "download.json").write_text(json.dumps({
             **{k: v for k, v in info.items() if k != "path"}, "url": granule["data_url"],

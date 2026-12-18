@@ -138,3 +138,20 @@ def test_full_coregistration_recovers_shift_and_exports(client, scenes):
     tile = client.get(f"/api/processing/tiles/{job_id}/corrected_60m.tif/10/490/406.png")
     assert tile.status_code == 200 and tile.content[:4] == bytes([0x89, 0x50, 0x4E, 0x47])
     assert client.get(f"/api/processing/files/{job_id}/..%2Fjob.json").status_code == 404
+
+
+def test_cnmf_option_runs_through_the_api(client, scenes):
+    hsi, msi = scenes
+    url = "/api/processing/coregistration"
+    bad = client.post(url, json={"hsi_scene_id": hsi, "msi_scene_id": msi,
+                                 "params": {"sharpening": "cubic"}})
+    assert bad.status_code == 422
+    r = client.post(url, json={"hsi_scene_id": hsi, "msi_scene_id": msi,
+                               "params": {"window_px": 96, "sharpening": "cnmf"}})
+    assert r.status_code == 202, r.text
+    job_id = r.json()["job_id"]
+    assert client.get(f"/api/processing/jobs/{job_id}").json()["state"] == "succeeded"
+    sharpening = client.get(f"/api/processing/coregistration/{job_id}/report").json()[
+        "fusion"]["sharpening"]
+    assert sharpening["method"] == "cnmf" and sharpening["endmembers"] == 3
+    assert sharpening["refined_pixels"] > 0

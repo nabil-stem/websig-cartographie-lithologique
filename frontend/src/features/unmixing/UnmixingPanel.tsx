@@ -1,7 +1,7 @@
 // Module 5 « Démélange » tab: HySime → VCA → FCLS on the active cube (fusion or EMIT only),
 // pure spectra with their main SWIR absorption and USGS mineral candidates, abundance maps.
 import type { Map as MlMap } from "maplibre-gl";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   annotationApi,
   api,
@@ -11,9 +11,12 @@ import {
   type UnmixingReport,
 } from "../../api/client";
 import { JobProgress } from "../processing/JobProgress";
-import { SpectralChart, type SpectrumSeries } from "../processing/SpectralChart";
+import type { SpectrumSeries } from "../processing/SpectralChart";
 import { useJob } from "../processing/useJob";
 import { isPrimary, useKeydown } from "../../shortcuts";
+
+// Plotly is ~5 MB: load it only when there are spectra to draw.
+const SpectralChart = lazy(() => import("../processing/SpectralChart").then((m) => ({ default: m.SpectralChart })));
 
 const LAST_KEY = "websig.lastUnmixing";
 const LAYER = "m5-abundance";
@@ -112,11 +115,27 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
   return (
     <section className="panel">
       <h2>Démélange spectral{__DEV_INFO__ && " (M5)"}</h2>
-      {__DEV_INFO__ && <p className="muted small">
-        Chaque pixel est décomposé en un mélange de quelques matériaux purs : HySime estime leur nombre,
-        VCA extrait leurs spectres, FCLS calcule leurs proportions (positives, somme égale à 1). Chaque spectre
-        est ensuite lu par son absorption principale et comparé à la bibliothèque minérale USGS.
-      </p>}
+      <p className="muted small">
+        Un pixel EMIT de 60 m mélange plusieurs roches. Le démélange retrouve les quelques{" "}
+        <strong>membres purs</strong> (endmembers : le spectre d'un matériau « pur » de la scène) et, pour
+        chaque pixel, la <strong>matrice d'abondance</strong> : la proportion de chaque membre pur (entre 0 et 1,
+        somme égale à 1). Chaque membre pur est ensuite lu par son creux d'absorption et comparé à la
+        bibliothèque minérale USGS.
+      </p>
+      <details className="small">
+        <summary>À quoi servent les membres purs et la matrice d'abondance ?</summary>
+        <ul>
+          <li><strong>Membre pur</strong> : la signature d'un matériau (carbonate, argile, sol nu…). Son creux
+            d'absorption dit sa famille minérale ; c'est ce qu'on compare à la bibliothèque.</li>
+          <li><strong>Carte d'abondance</strong> (une par membre pur) : où se trouve ce matériau et en quelle
+            proportion. Exemple : la carte d'un carbonate montre les affleurements calcaires ou dolomitiques
+            qui encadrent les couches phosphatées, même quand ils ne remplissent pas tout le pixel.</li>
+          <li>Contrairement à la classification, qui donne une seule classe par pixel, l'abondance garde les
+            <strong>mélanges</strong> (ex. 60 % carbonate, 40 % argile) et ne demande aucune graine.</li>
+          <li>Les cartes se chargent dans un SIG (GeoTIFF, une bande par membre pur) ; les spectres
+            s'ouvrent dans un tableur (CSV).</li>
+        </ul>
+      </details>
       {!cubeJobId && (
         <p className="annotation-warning">
           Préparez d'abord un cube dans l'onglet Recalage : fusion EMIT + Sentinel-2, ou EMIT seul.
@@ -135,7 +154,7 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
             </select>
           </label>
           <label className="field">
-            Nombre de matériaux
+            Nombre de membres purs
             <select value={params.n_endmembers ?? "auto"}
               onChange={(e) => setParams({ ...params, n_endmembers: e.target.value === "auto" ? null : Number(e.target.value) })}>
               <option value="auto">Automatique (HySime, {params.max_endmembers} au plus)</option>
@@ -164,16 +183,20 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
 
       {report && (
         <div className="report">
-          <h3>{report.n_endmembers} matériaux · {report.bands_used} bandes ({report.range_nm[0]}–{report.range_nm[1]} nm)</h3>
+          <h3>{report.n_endmembers} membres purs · {report.bands_used} bandes ({report.range_nm[0]}–{report.range_nm[1]} nm)</h3>
           <p className="muted small">
             Nombre : {report.n_endmembers_source}. Candidats : {report.mineral_context === "sedimentary"
               ? "minéraux des bassins sédimentaires" : "toute la bibliothèque"} ({report.library_size} spectres). Grille {report.processing.width} × {report.processing.height} px à{" "}
             {report.processing.resolution_m} m. Erreur de reconstruction : médiane {report.rmse.median?.toFixed(4)},
             95 % sous {report.rmse.p95?.toFixed(4)} (réflectance).
           </p>
-          <SpectralChart series={series} height={260} showLegend={false} uiRevision={`m5-${report.job_id}`}
-            xRange={report.spectral_range === "swir" ? [1990, 2460] : [380, 2500]} />
+          <h4>Spectres des membres purs</h4>
+          <Suspense fallback={<div className="chart muted">Chargement du graphique…</div>}>
+            <SpectralChart series={series} height={260} showLegend={false} uiRevision={`m5-${report.job_id}`}
+              xRange={report.spectral_range === "swir" ? [1990, 2460] : [380, 2500]} />
+          </Suspense>
 
+          <h4>Matrice d'abondance : proportion de chaque membre pur par pixel</h4>
           <div className="data-row" role="radiogroup" aria-label="Carte affichée">
             <span className="muted small">Carte :</span>
             {report.n_endmembers >= 3 && (
@@ -194,7 +217,7 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
 
           <div className="annotation-table-wrap"><table className="annotation-table m5-table">
             <thead>
-              <tr><th>Carte</th><th>Matériau</th><th>Absorption</th><th>Candidats USGS</th><th>Part</th></tr>
+              <tr><th>Carte</th><th>Membre pur</th><th>Absorption</th><th>Candidats USGS</th><th>Part de la zone</th></tr>
             </thead>
             <tbody>
               {report.endmembers.map((m, i) => (
@@ -225,15 +248,18 @@ export function UnmixingPanel({ map, cubeJobId, active }: {
               ))}
             </tbody>
           </table></div>
-          <p className="muted small">Gris : 0 (noir) à la proportion maximale (blanc) du matériau choisi.</p>
+          <p className="muted small">Gris : 0 (noir) à la proportion maximale (blanc) du membre pur choisi.</p>
           <ul className="small">
             {report.limitations.map((l) => <li key={l}>{l}</li>)}
           </ul>
           <p className="small">
             Télécharger :{" "}
-            <a href={annotationApi.fileUrl(report.job_id, report.files.abundances)}>abondances (GeoTIFF)</a> ·{" "}
-            <a href={annotationApi.fileUrl(report.job_id, report.files.rmse)}>erreur (GeoTIFF)</a> ·{" "}
-            <a href={annotationApi.fileUrl(report.job_id, report.files.endmembers)}>spectres et candidats (JSON)</a>
+            <a href={annotationApi.fileUrl(report.job_id, report.files.abundances)}>matrice d'abondance (GeoTIFF, une bande par membre pur)</a> ·{" "}
+            {report.files.endmembers_csv && <>
+              <a href={annotationApi.fileUrl(report.job_id, report.files.endmembers_csv)}>spectres des membres purs (CSV)</a> ·{" "}
+            </>}
+            <a href={annotationApi.fileUrl(report.job_id, report.files.rmse)}>erreur de reconstruction (GeoTIFF)</a> ·{" "}
+            <a href={annotationApi.fileUrl(report.job_id, report.files.endmembers)}>rapport complet (JSON)</a>
           </p>
         </div>
       )}

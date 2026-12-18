@@ -1,5 +1,5 @@
 import type { Map as MlMap } from "maplibre-gl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { api, type Health } from "./api/client";
 import { DataPanel } from "./features/data/DataPanel";
 import { AnnotationPanel } from "./features/annotation/AnnotationPanel";
@@ -10,6 +10,7 @@ import { useJob } from "./features/processing/useJob";
 import { MapCanvas, type MapClick } from "./map/MapCanvas";
 import { JobActivity } from "./features/processing/JobActivity";
 import { ShortcutHelp } from "./components/ShortcutHelp";
+import { SidebarResizer, useSidebarWidth } from "./components/SidebarResizer";
 import { digitOf, useKeydown } from "./shortcuts";
 
 type Tab = "data" | "m3" | "m4" | "m5";
@@ -121,6 +122,8 @@ export default function App() {
   const [map, setMap] = useState<MlMap | null>(null);
   const mapReady = useRef(setMap);
   useCubeLayer(map, cubeJobId);
+  const [sidebarWidth, setSidebarWidth] = useSidebarWidth();
+  const resizeMap = useCallback(() => requestAnimationFrame(() => map?.resize()), [map]);
   const onCube = useCallback((id: string) => {
     localStorage.setItem(CUBE_KEY, id);
     setCubeJobId(id);
@@ -133,7 +136,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app">
+    <div className="app" style={{ "--sidebar-w": `${sidebarWidth}px` } as CSSProperties}>
       <header className="topbar">
         <h1>
           WebSIG Lithologie <span className="muted">· Bassins phosphatés — Ouled Abdoun (Khouribga), Gantour (Benguerir)</span>
@@ -178,6 +181,7 @@ export default function App() {
           <UnmixingPanel map={map} cubeJobId={cubeJobId} active={tab === "m5"} />
         </div>
       </aside>
+      <SidebarResizer width={sidebarWidth} onWidth={setSidebarWidth} onDone={resizeMap} />
       <main className="mapwrap">
         {/* On the Données tab, map clicks belong to the ROI drawing / footprint popups: stay on the tab. */}
         <MapCanvas onClick={(p) => { if (tab !== "data") { setLastClick(p); setTab("m4"); } }} onReady={mapReady.current} />
