@@ -1,7 +1,6 @@
 # Rapport de contrôle qualité
 
-Contrôles du **18 décembre 2026** sur la branche `feat/c1-recherche-composite` (modifications non
-validées dans Git). Poste de test : Windows 11, AMD Ryzen 7 7735HS (16 cœurs logiques), 32 Go de
+Contrôles du **18 décembre 2026** sur la branche `feat/c1-recherche-composite`. Poste de test : Windows 11, AMD Ryzen 7 7735HS (16 cœurs logiques), 32 Go de
 mémoire, Docker Desktop, sans carte graphique utilisée.
 
 **PASS** : exécuté avec succès. **FAIL** : exécuté, résultat incorrect. **BLOCKED** : non exécuté,
@@ -18,7 +17,7 @@ raison indiquée. Un contrôle n’est noté PASS que s’il a réellement été
 | Refus des requêtes incorrectes par l’API | **PASS** : 55 requêtes, aucune erreur interne (voir la remarque 1) |
 | Style et types : `ruff`, `oxlint`, `tsc` | **PASS** |
 | Installation neuve : `uv pip install`, `npm ci`, `npm run build` | **PASS** ; `npm ci` : 0 vulnérabilité signalée |
-| Images Docker : construction et état des 5 services | **PASS** |
+| Images Docker : construction et état des 5 services, depuis un clone neuf sans fichier `.env` | **PASS** |
 | Accès à `localhost:8080` et `localhost:8000` depuis Windows | **FAIL** sur ce poste (voir la remarque 2) |
 | Liens et ancres des fichiers Markdown du projet | **PASS** |
 
@@ -37,7 +36,7 @@ l’application, à cause de la remarque 2.
 | Recherche d’images | Catalogues réels, paires proposées, composite Sentinel-2 | PASS |
 | Formulaire de recherche | Dates inversées et absence de capteur refusées | PASS |
 | Acquisition Sentinel-2 | Téléchargement réel, aperçu, suppression | PASS |
-| Acquisition EMIT | Téléchargement complet d’une nouvelle scène | BLOCKED : non lancé (volume et identifiant NASA personnel) |
+| Acquisition EMIT | Téléchargement complet de la scène du 19/08/2022 (985 Mo) et préparation, avec le jeton de `.env.demo` | PASS : 50 s |
 | Recalage | Scènes réelles, rapport d’erreur, comparateur avant / après | PASS |
 | Choix des images à recaler | Les deux images proposées concernent le même site | PASS après correction |
 | Fusion hybride | Khouribga, cube téléchargeable | PASS |
@@ -71,7 +70,9 @@ l’application, à cause de la remarque 2.
 ## Nettoyage
 
 - Les douze fiches de travail internes de `docs/tickets/` sont retirées ; elles restent dans l’historique Git.
-- `CAHIER DES CHARGES PFEs (1).pdf` devient `docs/CAHIER_DES_CHARGES.pdf`.
+- Le PDF du cahier des charges est retiré du dépôt ; ses exigences sont résumées dans `docs/CONTEXT.md`.
+- Les anciens intitulés numérotés sont remplacés par le nom des fonctions : acquisition, recalage,
+  annotation, démélange.
 - Les captures du README ont été refaites dans l’application ; aucune n’est retouchée.
 - Aucune donnée, aucun modèle et aucune expérience n’ont été supprimés.
 

@@ -12,7 +12,7 @@ Il permet de télécharger des images satellites, d’examiner leur signature sp
 des zones de roches similaires et d’exporter les résultats vers un logiciel SIG comme QGIS.
 
 Le projet informatique est réalisé à **EMINES — Université Mohammed VI Polytechnique**. Les principaux sites étudiés sont les bassins phosphatés
-d’**Ouled Abdoun (Khouribga)** et de **Gantour (Benguerir)**, au Maroc.
+d’**Ouled Abdoun (Khouribga)** et de **Gantour (Benguerir et Youssoufia)**, au Maroc.
 
 ![Exemple de carte lithologique avec des points de référence et des zones classées](docs/figures/e2e/annotation-resultat.png)
 

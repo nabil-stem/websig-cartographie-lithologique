@@ -32,5 +32,5 @@ test("EMIT seul puis démélange : cube hyperspectral, spectres purs, cartes d'a
   await page.getByRole("radio", { name: /EM1 \/ EM2 \/ EM3/ }).check();
   await tiles;
   await page.waitForTimeout(1500);
-  await saveFigure(page, testInfo, "m5-demelange-youssoufia.png");
+  await saveFigure(page, testInfo, "demelange-emit-seul.png");
 });
